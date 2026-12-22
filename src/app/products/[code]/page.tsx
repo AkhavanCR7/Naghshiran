@@ -12,6 +12,8 @@ import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import AddToCartPanel from "@/components/AddToCartPanel";
 import ProductGallery from "@/components/ProductGallery";
 import FavoriteButton from "@/components/FavoriteButton";
+import CompareButton from "@/components/CompareButton";
+import ShareButton from "@/components/ShareButton";
 import TrackView from "@/components/TrackView";
 import OffersCarousel from "@/components/OffersCarousel";
 
@@ -104,7 +106,7 @@ export default async function ProductPage({ params }: Props) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "فروشگاه", item: "/" },
-        { "@type": "ListItem", position: 2, name: product.category ?? "محصولات", item: `/?cat=${encodeURIComponent(product.category ?? "")}` },
+        { "@type": "ListItem", position: 2, name: product.category ?? "محصولات", item: `/category/${encodeURIComponent(product.category ?? "")}` },
         { "@type": "ListItem", position: 3, name: product.name, item: `/products/${product.code}` },
       ],
     },
@@ -117,7 +119,7 @@ export default async function ProductPage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="مسیر" className="crumbs">
           <Link href="/">فروشگاه</Link><span>›</span>
-          <Link href={`/?cat=${encodeURIComponent(product.category ?? "")}#shop`}>{product.category}</Link><span>›</span>
+          <Link href={`/category/${encodeURIComponent(product.category ?? "")}`}>{product.category}</Link><span>›</span>
           <span className="cur">{product.name}</span>
         </nav>
 
@@ -130,7 +132,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="pdp-info panel">
-            <p className="pdp-meta"><Link href={`/?cat=${encodeURIComponent(product.category ?? "")}#shop`}>{product.category}</Link> · کد کالا {sku}</p>
+            <p className="pdp-meta"><Link href={`/category/${encodeURIComponent(product.category ?? "")}`}>{product.category}</Link> · کد کالا {sku}</p>
             <h1>{product.name}</h1>
             {keySpecs.length > 0 && (
               <div>
@@ -169,6 +171,7 @@ export default async function ProductPage({ params }: Props) {
             ) : (
               <AddToCartPanel product={product} />
             )}
+            <div className="pdp-tools"><CompareButton code={product.code} name={product.name} label /><ShareButton title={product.name} /></div>
             <p className="pdp-addr">تحویل حضوری: {STORE_ADDRESS}</p>
           </aside>
         </section>

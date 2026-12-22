@@ -12,14 +12,27 @@ import CartSummaryBar from "@/components/CartSummaryBar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import Analytics from "@/components/Analytics";
+import ComparePill from "@/components/ComparePill";
+import ContactFab from "@/components/ContactFab";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { getSiteConfig } from "@/lib/site-config-server";
 import { categoryRank } from "@/lib/category-order";
 import { getSiteUrl } from "@/lib/site-url";
 
-const NAV_CATEGORIES = Object.entries(
-  CATALOG_PRODUCTS.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.category]: (acc[p.category] ?? 0) + 1 }), {}),
-).map(([name, count]) => ({ name, count })).sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+const NAV_CATEGORIES = Object.values(
+  CATALOG_PRODUCTS.reduce<Record<string, { name: string; count: number; code: number; imageUrl: string; stock: number }>>((acc, p) => {
+    const cur = acc[p.category];
+    if (!cur) acc[p.category] = { name: p.category, count: 1, code: p.code, imageUrl: p.imageUrl, stock: p.stock };
+    else {
+      cur.count += 1;
+      // Prefer an in-stock product as the category picture.
+      if (cur.stock <= 0 && p.stock > 0) Object.assign(cur, { code: p.code, imageUrl: p.imageUrl, stock: p.stock });
+    }
+    return acc;
+  }, {}),
+)
+  .map(({ name, count, code, imageUrl }) => ({ name, count, code, imageUrl }))
+  .sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -84,11 +97,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <CartProvider>
             <Navbar categories={NAV_CATEGORIES} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
-            <Footer />
+            <Footer categories={NAV_CATEGORIES} />
             <MobileNav />
             <CartSummaryBar />
             <BackToTop />
             <Analytics />
+            <ComparePill />
+            <ContactFab whatsapp={siteConfig.contact.whatsapp} telegram={siteConfig.contact.telegram} />
             <CartToast />
           </CartProvider>
         </AuthProvider>

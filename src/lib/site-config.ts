@@ -29,6 +29,8 @@ export type SiteConfig = {
   promos: { wide: boolean; pair: boolean };
   /** SEO: Google Search Console "HTML tag" verification code and an optional custom home-page description. */
   seo: { googleVerification: string; description: string };
+  /** Optional chat channels for the floating contact button (digits only for WhatsApp, user name for Telegram). */
+  contact: { whatsapp: string; telegram: string };
 };
 
 export const DEFAULT_SLIDE_ORDER = ["n1", "n2", "n3", "n4"];
@@ -41,6 +43,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   shelves: { enabled: true, count: 4 },
   promos: { wide: true, pair: true },
   seo: { googleVerification: "", description: "" },
+  contact: { whatsapp: "", telegram: "" },
 };
 
 export const RAIL_SECONDS_PER_CARD = { slow: 9, normal: 6, fast: 3.5 } as const;
@@ -78,6 +81,7 @@ export function mergeConfig(raw: unknown): SiteConfig {
   const shelves = r.shelves ?? {};
   const promos = r.promos ?? {};
   const seo = r.seo ?? {};
+  const contact = r.contact ?? {};
   return {
     announcement: { enabled: ann.enabled !== false, text: text(ann.text, d.announcement.text, 160) },
     slides: slides.length ? slides : d.slides,
@@ -88,6 +92,10 @@ export function mergeConfig(raw: unknown): SiteConfig {
     seo: {
       googleVerification: typeof seo.googleVerification === "string" && /^[\w-]{10,100}$/.test(seo.googleVerification.trim()) ? seo.googleVerification.trim() : "",
       description: typeof seo.description === "string" ? seo.description.trim().slice(0, 300) : "",
+    },
+    contact: {
+      whatsapp: typeof contact.whatsapp === "string" && /^\d{8,15}$/.test(contact.whatsapp.replace(/[\s+()-]/g, "")) ? contact.whatsapp.replace(/[\s+()-]/g, "") : "",
+      telegram: typeof contact.telegram === "string" && /^[A-Za-z]\w{3,31}$/.test(contact.telegram.replace(/^@/, "")) ? contact.telegram.replace(/^@/, "") : "",
     },
   };
 }

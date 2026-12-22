@@ -5,7 +5,7 @@ import Logo from "@/components/Logo";
 import { CrosshairIcon, MapPinIcon, PhoneIcon, ShieldIcon, UserIcon } from "@/components/icons";
 import { STORE_ADDRESS, STORE_NAME, STORE_OWNER, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 
-const quick: [string, string][] = [["/#shop", "مشاهده محصولات"], ["/#categories", "دسته‌بندی تجهیزات"], ["/#special-offers", "تخفیف‌های ویژه"], ["/cart", "سبد خرید"], ["/orders", "پیگیری سفارش‌ها"], ["/login", "ورود به حساب"], ["/register", "ثبت‌نام"]];
+const quick: [string, string][] = [["/#shop", "مشاهده محصولات"], ["/#special-offers", "تخفیف‌های ویژه"], ["/compare", "مقایسه‌ی کالاها"], ["/cart", "سبد خرید"], ["/orders", "پیگیری سفارش‌ها"], ["/login", "ورود به حساب"], ["/register", "ثبت‌نام"]];
 const steps = ["ثبت‌نام و ورود به حساب کاربری", "افزودن محصولات به سبد خرید", "ارسال فیش واریزی", "تأیید سفارش و هماهنگی ارسال"];
 const svc: [string, string, string][] = [
   ["M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.7 1.7 0 1 0 0-.01M17 19a1.7 1.7 0 1 0 0-.01", "ارسال به سراسر کشور", "پیک یا تحویل حضوری"],
@@ -14,7 +14,7 @@ const svc: [string, string, string][] = [
   ["M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 1.5-2 2-5 2", "پشتیبانی تلفنی", "مشاوره پیش از خرید"],
 ];
 
-export default function Footer() {
+export default function Footer({ categories = [] }: { categories?: { name: string }[] }) {
   const year = new Date().toLocaleDateString("fa-IR", { year: "numeric" });
   return (
     <footer id="contact" className="ft">
@@ -53,7 +53,13 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h4>دسترسی سریع</h4>
+          {categories.length > 0 && (
+            <>
+              <h4>دسته‌بندی محصولات</h4>
+              <ul className="cols">{categories.map((c) => <li key={c.name}><Link href={`/category/${encodeURIComponent(c.name)}`}>{c.name}</Link></li>)}</ul>
+            </>
+          )}
+          <h4 style={{ marginTop: categories.length > 0 ? 18 : 0 }}>دسترسی سریع</h4>
           <ul className="cols">{quick.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
         </div>
         <div>

@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { products } from "@/db/schema";
+import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { presentProduct } from "@/lib/product-pricing";
+import { categoryRank } from "@/lib/category-order";
+import { faNum } from "@/lib/format";
+import { normalizeSearch } from "@/lib/search";
+import { getSiteUrl } from "@/lib/site-url";
+import ProductCard, { type ProductForCard } from "@/components/ProductCard";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ name: string }> };
+
+const key = (v: string | null | undefined) => normalizeSearch(v ?? "").replace(/\s+/g, "");
+const decode = (raw: string) => { try { return decodeURIComponent(raw); } catch { return raw; } };
+
+type Loaded = { category: string; items: ProductForCard[]; others: { name: string; count: number }[] };
+
+async function load(raw: string): Promise<Loaded | null> {
+  const wanted = key(decode(raw));
+  let list: ProductForCard[];
+  try {
+    const db = await getDb();
+    const rows = await db.select().from(products).where(eq(products.isActive, true));
+    list = rows.map((r) => presentProduct({ id: r.id, code: r.code, name: r.name, description: r.description, price: r.price, imageUrl: r.imageUrl, stock: r.stock, category: r.category, discountPercent: r.discountPercent }));
+  } catch {
+    list = CATALOG_PRODUCTS.map((p) => presentProduct({ ...p, canPurchase: false }));
+  }
+  const items = list.filter((p) => key(p.category) === wanted);
+  if (items.length === 0) return null;
+  const category = items[0].category ?? decode(raw);
+  const counts = new Map<string, number>();
+  for (const p of list) if (p.category) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  const others = [...counts.entries()].filter(([n]) => key(n) !== wanted).map(([name, count]) => ({ name, count })).sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+  items.sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
+  return { category, items, others };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const data = await load((await params).name);
+  if (!data) return { title: "دسته‌بندی پیدا نشد", robots: { index: false } };
+  const { category, items } = data;
+  const prices = items.filter((p) => p.price > 0).map((p) => p.price);
+  const from = prices.length ? ` شروع قیمت از ${faNum(Math.min(...prices))} تومان.` : "";
+  const description = `خرید ${category} از فروشگاه نقشیران؛ ${faNum(items.length)} مدل در فروشگاه با ضمانت اصالت کالا.${from} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`;
+  const url = `/category/${encodeURIComponent(category)}`;
+  return {
+    title: `خرید ${category} | قیمت و مشخصات | نقشیران`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `${category} | نقشیران`, description, url },
+  };
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const data = await load((await params).name);
+  if (!data) notFound();
+  const { category, items, others } = data;
+  const available = items.filter((p) => p.stock > 0).length;
+  const site = await getSiteUrl();
+  const abs = (path: string) => `${site}${path}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: category,
+      inLanguage: "fa-IR",
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: items.length,
+        itemListElement: items.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/products/${p.code}`), name: p.name })),
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "فروشگاه", item: abs("/") },
+        { "@type": "ListItem", position: 2, name: category, item: abs(`/category/${encodeURIComponent(category)}`) },
+      ],
+    },
+  ];
+
+  return (
+    <main className="dk-page">
+      <div className="nq-wrap nq-main">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+        <nav aria-label="مسیر" className="crumbs"><Link href="/">فروشگاه</Link><span>›</span><span className="cur">{category}</span></nav>
+        <header className="panel cat-head">
+          <h1 className="nq-h">{category}</h1>
+          <p>{faNum(items.length)} مدل {category} در فروشگاه تخصصی نقشیران ({faNum(available)} مورد موجود). همه‌ی کالاها با ضمانت اصالت عرضه می‌شوند و امکان ارسال به سراسر کشور یا تحویل حضوری در اصفهان وجود دارد؛ برای راهنمایی در انتخاب مدل با کارشناسان ما تماس بگیرید.</p>
+        </header>
+        <section aria-label={`کالاهای ${category}`}>
+          <div className="pgrid">{items.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}</div>
+        </section>
+        {others.length > 0 && (
+          <nav className="panel" aria-label="سایر دسته‌بندی‌ها">
+            <div className="st"><h2>سایر دسته‌بندی‌ها</h2></div>
+            <div className="chips wrapchips">
+              {others.map((o) => <Link key={o.name} href={`/category/${encodeURIComponent(o.name)}`} className="chip">{o.name} ({faNum(o.count)})</Link>)}
+            </div>
+          </nav>
+        )}
+      </div>
+    </main>
+  );
+}

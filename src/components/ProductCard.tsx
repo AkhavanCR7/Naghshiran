@@ -8,6 +8,7 @@ import { faNum, STORE_PHONE_TEL } from "@/lib/format";
 import { savePendingCartProduct } from "@/lib/cart-storage";
 import ProductImage from "@/components/ProductImage";
 import FavoriteButton from "@/components/FavoriteButton";
+import CompareButton from "@/components/CompareButton";
 import { CartIcon, MinusIcon, PlusIcon } from "@/components/icons";
 
 export type ProductForCard = {
@@ -60,6 +61,7 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
       style={{ ["--i" as string]: Math.min(index, 12) }}
     >
       <FavoriteButton code={product.code} name={product.name} />
+      <CompareButton code={product.code} name={product.name} />
       <Link href={`/products/${product.code}`} className="pc-img" aria-label={`مشاهده ${product.name}`}>
         {hasDiscount && <span className="pc-tag">{faNum(product.discountPercent!)}٪ تخفیف</span>}
         {outOfStock && <span className="pc-tag off">ناموجود</span>}

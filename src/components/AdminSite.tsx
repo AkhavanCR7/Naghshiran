@@ -124,6 +124,15 @@ export default function AdminSite() {
       </section>
 
       <section className="panel sc-sec">
+        <h2 className="nq-h">دکمه‌ی شناور «تماس با ما»</h2>
+        <p className="ab-hint">دکمه‌ی تماس تلفنی همیشه نمایش داده می‌شود. اگر شماره‌ی واتساپ یا نام کاربری تلگرام را بنویسید، گزینه‌ی آن‌ها هم اضافه می‌شود.</p>
+        <div className="ab-two">
+          <input className="input-field" dir="ltr" inputMode="tel" placeholder="شماره واتساپ، مثلاً 989131147897" value={cfg.contact.whatsapp} onChange={(e) => set("contact", { whatsapp: e.target.value })} aria-label="شماره واتساپ" />
+          <input className="input-field" dir="ltr" placeholder="نام کاربری تلگرام، مثلاً naghshiran" value={cfg.contact.telegram} onChange={(e) => set("contact", { telegram: e.target.value })} aria-label="نام کاربری تلگرام" />
+        </div>
+      </section>
+
+      <section className="panel sc-sec">
         <h2 className="nq-h">سئو و ایندکس شدن در گوگل</h2>
         <p className="ab-hint">برای تأیید مالکیت سایت در Google Search Console، روش «HTML tag» را انتخاب کنید و فقط مقدار <b dir="ltr">content</b> برچسب را اینجا بنویسید (نه کل برچسب). سپس «ذخیره‌ی تنظیمات» را بزنید و در گوگل «Verify» کنید.</p>
         <input className="input-field" dir="ltr" maxLength={100} placeholder="مثلاً: AbCdEf123_xyz..." value={cfg.seo.googleVerification} onChange={(e) => set("seo", { googleVerification: e.target.value.trim() })} aria-label="کد تأیید گوگل" />

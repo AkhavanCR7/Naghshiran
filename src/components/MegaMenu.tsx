@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { categoryArt } from "@/lib/category-art";
+import ProductImage from "@/components/ProductImage";
+import { isMainCategory } from "@/lib/category-order";
 import { faNum } from "@/lib/format";
 
-export type MegaCategory = { name: string; count: number };
+export type MegaCategory = { name: string; count: number; code?: number; imageUrl?: string };
 
-/** "دسته‌بندی تجهیزات" drop-down (Digikala-style) with a picture for every category. */
+/** "دسته‌بندی تجهیزات" drop-down (Digikala-style): main instruments first, then accessories, each with a product photo. */
 export default function MegaMenu({ categories }: { categories: MegaCategory[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -26,6 +27,13 @@ export default function MegaMenu({ categories }: { categories: MegaCategory[] })
     timer.current = setTimeout(() => setOpen(state), state ? 60 : 160);
   };
 
+  const item = (c: MegaCategory) => (
+    <Link key={c.name} href={`/category/${encodeURIComponent(c.name)}`} className="mega-item" role="menuitem" onClick={() => setOpen(false)}>
+      <i>{c.code ? <ProductImage code={c.code} name={c.name} imageUrl={c.imageUrl ?? ""} width={96} height={96} className="mega-im" /> : null}</i>
+      <span><b>{c.name}</b><small>{faNum(c.count)} کالا</small></span>
+    </Link>
+  );
+
   return (
     <div ref={box} className="mega" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
       <button type="button" className="mega-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)}>
@@ -34,13 +42,10 @@ export default function MegaMenu({ categories }: { categories: MegaCategory[] })
       </button>
       {open && (
         <div className="mega-panel" role="menu">
-          {categories.map((c) => (
-            <Link key={c.name} href={`/?cat=${encodeURIComponent(c.name)}#shop`} className="mega-item" role="menuitem" onClick={() => setOpen(false)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <i><img src={`/images/nq/t-${categoryArt(c.name)}.webp`} alt="" loading="lazy" width={36} height={36} /></i>
-              <span><b>{c.name}</b><small>{faNum(c.count)} کالا</small></span>
-            </Link>
-          ))}
+          <p className="mega-h">تجهیزات اصلی</p>
+          {categories.filter((c) => isMainCategory(c.name)).map(item)}
+          <p className="mega-h">لوازم و ملحقات</p>
+          {categories.filter((c) => !isMainCategory(c.name)).map(item)}
         </div>
       )}
     </div>

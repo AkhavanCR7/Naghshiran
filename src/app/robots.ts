@@ -8,7 +8,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const site = (process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || (host ? `https://${host}` : "")).trim();
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/cart", "/checkout", "/account", "/orders", "/messages", "/login", "/register"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
     ...(site ? { sitemap: `${site}/sitemap.xml`, host: site } : {}),
   };
 }

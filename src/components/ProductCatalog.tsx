@@ -7,8 +7,7 @@ import OffersRail from "@/components/OffersRail";
 import HeroSlider from "@/components/HeroSlider";
 import DealSpotlight from "@/components/DealSpotlight";
 import MyShelves from "@/components/MyShelves";
-import ProductImage from "@/components/ProductImage";
-import { ALL_CATEGORIES as ALL } from "@/lib/category-art";
+import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
 import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { normalizeSearch } from "@/lib/search";
 import { categoryRank, sortCategories } from "@/lib/category-order";
@@ -35,8 +34,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const [inStock, setInStock] = useState(false);
   const [more, setMore] = useState({ sig: "", n: 24 });
-  // A real photo of an available product represents each category.
-  const repOf = (c: string) => products.find((p) => p.category === c && p.stock > 0 && p.price > 0) ?? products.find((p) => p.category === c);
   const countOf = (c: string) => (c === ALL ? products.length : products.filter((p) => p.category === c).length);
 
   const visibleProducts = useMemo(() => {
@@ -51,7 +48,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     if (sortOrder === "price-descending") return matches.sort((a, b) => b.price - a.price);
     if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
     // Default order: main instruments first, then accessories; available items before sold-out ones.
-    return matches.sort((a, b) => categoryRank(a.category) - categoryRank(b.category) || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
+    return matches.sort((a, b) => categoryRank(a.category ?? "") - categoryRank(b.category ?? "") || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
   }, [products, query, activeCategory, sortOrder, inStock]);
 
   // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
@@ -96,21 +93,15 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
-            {[ALL, ...categories].map((c) => {
-              const rep = c === ALL ? undefined : repOf(c);
-              return (
-                <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
-                  <i className={c === ALL ? "all" : ""}>
-                    {rep ? (
-                      <ProductImage code={rep.code} name={c} imageUrl={rep.imageUrl} width={120} height={120} className="cc-im" />
-                    ) : (
-                      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                    )}
-                  </i>
-                  <span>{c}</span>
-                </button>
-              );
-            })}
+            {[ALL, ...categories].map((c) => (
+              <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
+                <i className={c === ALL ? "all" : ""}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                </i>
+                <span>{c}</span>
+              </button>
+            ))}
           </div>
         </section>
 

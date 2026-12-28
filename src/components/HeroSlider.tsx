@@ -33,15 +33,23 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
       className="bn"
       aria-roledescription="carousel"
       aria-label="بنرهای نقشیران"
-      onPointerDown={(event) => { if (event.pointerType === "touch" || event.pointerType === "pen") pointerStart.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || (event.target as HTMLElement).closest("button")) return;
+        pointerStart.current = { x: event.clientX, y: event.clientY };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
       onPointerUp={(event) => {
         const start = pointerStart.current;
         pointerStart.current = null;
-        if (!start || Math.abs(event.clientX - start.x) < 44 || Math.abs(event.clientY - start.y) > 80) return;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        if (!start || Math.abs(event.clientX - start.x) < 40 || Math.abs(event.clientY - start.y) > 90) return;
         suppressClick.current = true;
         setIndex((value) => (value + (event.clientX < start.x ? 1 : list.length - 1)) % list.length);
       }}
-      onPointerCancel={() => { pointerStart.current = null; }}
+      onPointerCancel={(event) => {
+        pointerStart.current = null;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      }}
       onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
     >
       <a href={active.href} className="bn-slide" aria-label={active.alt}>

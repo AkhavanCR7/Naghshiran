@@ -24,8 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const image = (code: number) => (code > 0 && code < 200 ? [`${site}/images/products/m/NQ-${String(code).padStart(3, "0")}_main.webp`] : undefined);
   const categories = [...new Set(rows.map((r) => r.category).filter(Boolean))];
   return [
-    { url: `${site}/`, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
-    ...categories.map((c) => ({ url: `${site}/category/${encodeURIComponent(c)}`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.9 })),
+    { url: `${site}/`, changeFrequency: "daily", priority: 1 },
+    ...categories.map((c) => ({ url: `${site}/category/${encodeURIComponent(c)}`, changeFrequency: "daily" as const, priority: 0.9 })),
     ...rows.map((p) => ({
       url: `${site}/products/${p.code}`,
       ...(Number(p.at) > 0 ? { lastModified: new Date(Number(p.at)) } : {}),

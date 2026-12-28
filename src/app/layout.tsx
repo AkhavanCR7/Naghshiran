@@ -65,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: ["تجهیزات نقشه‌برداری", "توتال استیشن", "تئودولیت", "ترازیاب", "جی‌پی‌اس نقشه‌برداری", "خط‌تراز لیزری", "متر لیزری", "فروشگاه نقشه‌برداری اصفهان", "نقشیران"],
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
-    icons: { icon: [{ url: "/icon.png", type: "image/png", sizes: "64x64" }], shortcut: "/icon.png", apple: "/icon.png" },
+    icons: { icon: [{ url: "/icon.png", type: "image/png", sizes: "64x64" }], shortcut: "/icon.png", apple: "/images/profile.png" },
     openGraph: {
       type: "website",
       ...(site ? { url: site } : {}),

@@ -125,7 +125,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
         </a>}
 
-        <MyShelves products={products} />
+        <MyShelves products={products} showRecent={false} />
 
         {shelves.map(({ c, items }) => (
           <section key={c} className="panel cv" aria-label={c}>
@@ -216,6 +216,9 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
             ))}
           </div>
         </section>
+
+        {/* Personal browsing history belongs after all store content, just before the footer. */}
+        <MyShelves products={products} showFavorites={false} showRecent />
       </div>
     </main>
   );

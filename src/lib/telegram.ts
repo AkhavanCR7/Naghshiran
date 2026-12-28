@@ -68,13 +68,14 @@ export async function notifyAdminsAboutOrder(order: OrderForTelegram) {
   const deliveryText =
     order.deliveryMethod === "pickup"
       ? "تحویل حضوری از فروشگاه (اصفهان، خیابان استانداری، نبش خیابان فرشادی، فروشگاه نقشیران)"
-      : `ارسال با پیک به آدرس:\n${order.address ?? "-"}\nکد پستی: ${order.postalCode ?? "-"}`;
+      : `ارسال با پیک به آدرس:\n${order.address ?? "-"}`;
 
   const caption = [
     `🧾 سفارش جدید شماره #${order.id}`,
     "",
     `👤 نام گیرنده: ${order.fullName}`,
     `📱 شماره تماس: ${order.phone}`,
+    ...(order.deliveryMethod === "ship" ? [`📮 کد پستی: ${order.postalCode ?? "-"}`] : []),
     `🚚 روش تحویل: ${deliveryText}`,
     "",
     "🛒 اقلام سفارش:",

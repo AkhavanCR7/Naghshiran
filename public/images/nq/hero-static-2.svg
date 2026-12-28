@@ -1,31 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1400" height="460" viewBox="0 0 1400 460" role="img" aria-labelledby="title desc">
-<title id="title">همراه مطمئن پروژه‌های نقشه‌برداری</title><desc id="desc">بنر ثابت نقشیران برای مشاوره تخصصی، ارسال سراسری و انتخاب تجهیزات نقشه‌برداری</desc>
-<defs>
- <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fbff"/><stop offset=".55" stop-color="#dceeff"/><stop offset="1" stop-color="#b8d7f4"/></linearGradient>
- <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a2145"/><stop offset="1" stop-color="#174d83"/></linearGradient>
- <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffdf72"/><stop offset="1" stop-color="#f4a900"/></linearGradient>
- <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#18375b" flood-opacity=".2"/></filter>
-</defs>
-<rect width="1400" height="460" rx="26" fill="url(#bg2)"/>
-<path d="M0 0H720Q830 170 730 460H0Z" fill="url(#navy)"/>
-<path d="M0 390Q250 310 520 400T850 370L820 460H0Z" fill="#071b39" opacity=".55"/>
-<path d="M760 0H1400V16H760Z" fill="url(#yellow)"/>
-<g opacity=".24" stroke="#fff" fill="none"><path d="M0 95H760M0 155H760M0 215H760M0 275H760M0 335H760"/><path d="M90 0V460M210 0V460M330 0V460M450 0V460M570 0V460"/></g>
-<g filter="url(#s)">
- <image xlink:href="/images/nq/p-rotary.webp" x="55" y="88" width="260" height="290" preserveAspectRatio="xMidYMid meet"/>
- <image xlink:href="/images/nq/p-handheld.webp" x="285" y="145" width="190" height="220" preserveAspectRatio="xMidYMid meet"/>
- <image xlink:href="/images/nq/p-gnss.webp" x="470" y="90" width="240" height="290" preserveAspectRatio="xMidYMid meet"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="460" viewBox="0 0 1400 460" role="img" aria-labelledby="t d">
+<title id="t">همراه مطمئن پروژه‌های نقشه‌برداری</title><desc id="d">بنر ثابت نقشیران برای مشاوره تخصصی، ارسال سراسری و انتخاب تجهیزات دقیق</desc>
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset=".58" stop-color="#dceeff"/><stop offset="1" stop-color="#b5d5f1"/></linearGradient><linearGradient id="n" x2="1" y2="1"><stop stop-color="#0a2145"/><stop offset="1" stop-color="#174d83"/></linearGradient><linearGradient id="y"><stop stop-color="#ffdf72"/><stop offset="1" stop-color="#f4a900"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#18375b" flood-opacity=".22"/></filter></defs>
+<rect width="1400" height="460" rx="26" fill="url(#b)"/><path d="M0 0H720Q830 170 730 460H0Z" fill="url(#n)"/><path d="M0 390Q250 310 520 400T850 370L820 460H0Z" fill="#071b39" opacity=".5"/><path d="M0 0H1400V14H0Z" fill="url(#y)"/><g opacity=".18" stroke="#fff" fill="none"><path d="M0 95H760M0 165H760M0 235H760M0 305H760"/><path d="M90 0V460M210 0V460M330 0V460M450 0V460M570 0V460"/></g>
+<g filter="url(#sh)">
+<!-- leveling tripod -->
+<path d="M190 265L95 430M190 265L290 430M190 265L190 430" stroke="#dfe8f2" stroke-width="13" stroke-linecap="round"/><path d="M190 265L95 430M190 265L290 430M190 265L190 430" stroke="#263d57" stroke-width="4"/>
+<rect x="135" y="225" width="110" height="58" rx="17" fill="#f3b52c" stroke="#aa7812" stroke-width="5"/><circle cx="190" cy="254" r="20" fill="#162b43"/><circle cx="190" cy="254" r="9" fill="#84c9e6"/>
+<!-- laser meter -->
+<rect x="350" y="155" width="90" height="195" rx="24" fill="#f0b52c" stroke="#a87912" stroke-width="5"/><rect x="364" y="180" width="62" height="55" rx="8" fill="#10253d"/><rect x="371" y="188" width="48" height="38" rx="5" fill="#8dd8dc"/><path d="M378 204h30m-30 9h20" stroke="#173b4c" stroke-width="3"/><circle cx="395" cy="270" r="18" fill="#172c43"/><circle cx="395" cy="270" r="7" fill="#f7f9fc"/>
+<!-- GNSS rover -->
+<path d="M570 242V430" stroke="#eaf0f6" stroke-width="14" stroke-linecap="round"/><rect x="535" y="178" width="70" height="70" rx="20" fill="#f8fbff" stroke="#aebfd0" stroke-width="5"/><path d="M545 180Q570 138 595 180" fill="#fff" stroke="#aebfd0" stroke-width="5"/><circle cx="570" cy="212" r="15" fill="#173e65"/><circle cx="570" cy="212" r="6" fill="#8bd3eb"/>
 </g>
-<g fill="#10294d" font-family="Vazirmatn,Tahoma,sans-serif" text-anchor="end" direction="rtl">
- <text x="1320" y="112" font-size="26" font-weight="700" fill="#c17d00">از انتخاب تا تحویل، کنار شما هستیم</text>
- <text x="1320" y="190" font-size="56" font-weight="900">ابزار دقیق، نتیجه مطمئن</text>
- <text x="1320" y="246" font-size="27" fill="#24496e">برای پروژه‌های عمرانی و مهندسی، تجهیزات درست انتخاب کنید.</text>
-</g>
-<g transform="translate(840 292)" font-family="Vazirmatn,Tahoma,sans-serif" text-anchor="middle">
- <g><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">پشتیبانی فنی</text></g>
- <g transform="translate(155)"><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">قیمت مناسب</text></g>
- <g transform="translate(310)"><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">ارسال سراسری</text></g>
-</g>
-<g transform="translate(1055 375)"><rect width="265" height="58" rx="29" fill="url(#yellow)"/><text x="132" y="38" fill="#10284b" font-family="Vazirmatn,Tahoma,sans-serif" font-size="22" font-weight="900" text-anchor="middle">مشاوره و خرید  ‹</text></g>
-<circle cx="1360" cy="70" r="15" fill="#f2b42b" opacity=".3"/><circle cx="1360" cy="70" r="7" fill="#f2b42b"/>
+<g fill="#10294d" font-family="Vazirmatn,Tahoma,sans-serif" text-anchor="end" direction="rtl"><text x="1320" y="112" font-size="26" font-weight="700" fill="#c17d00">از انتخاب تا تحویل، کنار شما هستیم</text><text x="1320" y="190" font-size="56" font-weight="900">ابزار دقیق، نتیجه مطمئن</text><text x="1320" y="246" font-size="27" fill="#24496e">برای پروژه‌های عمرانی و مهندسی، تجهیزات درست انتخاب کنید.</text></g>
+<g transform="translate(840 292)" font-family="Vazirmatn,Tahoma,sans-serif" text-anchor="middle"><g><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">پشتیبانی فنی</text></g><g transform="translate(155)"><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">قیمت مناسب</text></g><g transform="translate(310)"><rect width="142" height="58" rx="17" fill="#fff" stroke="#bfd3e7"/><text x="71" y="37" fill="#16395e" font-size="18">ارسال سراسری</text></g></g>
+<g transform="translate(1055 375)"><rect width="265" height="58" rx="29" fill="url(#y)"/><text x="132" y="38" fill="#10284b" font-family="Vazirmatn,Tahoma,sans-serif" font-size="22" font-weight="900" text-anchor="middle">مشاوره و خرید  ‹</text></g>
 </svg>

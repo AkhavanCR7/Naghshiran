@@ -8,6 +8,7 @@ import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { presentProduct } from "@/lib/product-pricing";
 import { displayCode, faNum, STORE_ADDRESS, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { photoVariant } from "@/lib/image-url";
+import { getSiteUrl } from "@/lib/site-url";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import AddToCartPanel from "@/components/AddToCartPanel";
 import ProductGallery from "@/components/ProductGallery";
@@ -75,7 +76,9 @@ export default async function ProductPage({ params }: Props) {
   const extra = product.code < 200 ? [`/images/products/${sku}_side.jpg`, `/images/products/${sku}_box.jpg`] : [];
   const specs = specsOf(product.description);
   const keySpecs = specs.slice(0, 4);
-  const until = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const site = await getSiteUrl();
+  const productUrl = site ? `${site}/products/${product.code}` : `/products/${product.code}`;
+  const productImage = (path: string) => path.startsWith("http") || !site ? path : `${site}${path.startsWith("/") ? "" : "/"}${path}`;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -85,17 +88,17 @@ export default async function ProductPage({ params }: Props) {
       sku,
       mpn: sku,
       category: product.category,
-      image: [photoVariant(product.imageUrl, "medium"), ...extra],
+      image: [productImage(photoVariant(product.imageUrl, "medium")), ...extra.map(productImage)],
+      url: productUrl,
       brand: { "@type": "Brand", name: product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim() || "نقشیران" },
       ...(onRequest
         ? {}
         : {
             offers: {
               "@type": "Offer",
-              url: `/products/${product.code}`,
+              url: productUrl,
               priceCurrency: "IRR",
               price: product.price * 10,
-              priceValidUntil: until,
               availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
               seller: { "@type": "Organization", name: "نقشیران" },
             },
@@ -105,9 +108,9 @@ export default async function ProductPage({ params }: Props) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "فروشگاه", item: "/" },
-        { "@type": "ListItem", position: 2, name: product.category ?? "محصولات", item: `/category/${encodeURIComponent(product.category ?? "")}` },
-        { "@type": "ListItem", position: 3, name: product.name, item: `/products/${product.code}` },
+        { "@type": "ListItem", position: 1, name: "فروشگاه", item: site ? `${site}/` : "/" },
+        { "@type": "ListItem", position: 2, name: product.category ?? "محصولات", item: site ? `${site}/category/${encodeURIComponent(product.category ?? "")}` : `/category/${encodeURIComponent(product.category ?? "")}` },
+        { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
       ],
     },
   ];

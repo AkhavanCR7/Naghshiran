@@ -212,13 +212,19 @@ body { background: var(--bg) var(--paper); color: var(--ink); transition: backgr
 .ofr h2 svg { width: 26px; height: 26px; color: var(--brand); }
 .ofr-count { border-radius: 99px; background: var(--brand); color: #0b1730; font-size: 11.5px; font-weight: 900; padding: 4px 12px; }
 .nq-offer-marquee { position: relative; z-index: 1; }
-.nq-offer-viewport { overflow: hidden; direction: rtl; padding: 4px 0 8px; }
-.nq-offer-track { display: flex; width: max-content; will-change: transform; animation: nq-rail var(--offer-duration, 64s) linear infinite; }
+.nq-offer-viewport { overflow-x: auto; overflow-y: hidden; direction: rtl; padding: 4px 0 8px; scrollbar-width: none; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain; touch-action: pan-x pan-y; cursor: grab; }
+.nq-offer-viewport::-webkit-scrollbar { display: none; }
+.nq-offer-viewport.is-dragging { cursor: grabbing; user-select: none; scroll-behavior: auto; }
+.nq-offer-track { display: flex; width: max-content; will-change: auto; animation: none; }
 .nq-offer-group { display: flex; flex: none; gap: 12px; padding-inline: 8px; }
-.nq-offer-item { flex: 0 0 172px; width: 172px; }
+.nq-offer-item { flex: 0 0 172px; width: 172px; scroll-snap-align: start; }
 @media (min-width: 768px) { .nq-offer-item { flex-basis: 218px; width: 218px; } .nq-offer-group { gap: 16px; } }
-.nq-offer-marquee.is-off .nq-offer-track { animation-play-state: paused; }
-.nq-offer-viewport:hover .nq-offer-track, .nq-offer-viewport:focus-within .nq-offer-track { animation-play-state: paused; }
+.nq-offer-marquee { position: relative; }
+.nq-offer-arrow { position: absolute; top: 42%; z-index: 4; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--sh-2); }
+.nq-offer-prev { right: 4px; }
+.nq-offer-next { left: 4px; }
+.nq-offer-arrow:hover { background: var(--brand); }
+@media (max-width: 767px) { .nq-offer-arrow { display: none; } }
 .ofr { position: relative; overflow: hidden; border-radius: 22px; padding: 16px 0 18px; color: #fff; background: linear-gradient(125deg, #c9153b 0%, #e5234f 48%, #9f1237 100%); box-shadow: 0 16px 36px -24px rgba(165, 16, 54, .7); }
 .ofr::before { content: ""; position: absolute; inset-inline-end: -90px; top: -110px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%); pointer-events: none; }
 .ofr .sec-head { position: relative; z-index: 1; padding-inline: 16px; margin-bottom: 12px; }

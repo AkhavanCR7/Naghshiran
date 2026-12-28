@@ -52,5 +52,14 @@
     "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "wrangler": "^4.148.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.4": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.4": true,
+    "esbuild@0.28.1": true,
+    "workerd@1.20261006.1": true,
+    "unrs-resolver@1.11.1": true
   }
 }

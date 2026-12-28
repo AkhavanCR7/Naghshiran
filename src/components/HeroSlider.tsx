@@ -19,7 +19,7 @@ function resolve(slides: SlideCfg[]): Resolved[] {
 
 const src = (value: string) => (value.startsWith("/") ? value : `${A}${value}.webp`);
 
-/** Original photographic store banners with manual controls; no animated overlays. */
+/** Original photographic store banners with full image visibility and manual controls. */
 export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const list = resolve(slides);
   const [index, setIndex] = useState(0);

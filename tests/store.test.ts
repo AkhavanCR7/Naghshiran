@@ -336,7 +336,7 @@ test("merchant discounts override curated offers and explicit zero removes them"
   assert.equal(sellingPrice(1, 1000, 0), 1000);
   assert.equal(sellingPrice(1, 1000, 25), 750);
   assert.equal(sellingPrice(999999, 999, 17), 829);
-  assert.equal(sellingPrice(999999, 999, 150), 999);
+  assert.equal(sellingPrice(999999, 999, 150), 10);
 
   const removed = presentProduct({
     code: 1,

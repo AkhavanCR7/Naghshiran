@@ -148,8 +148,8 @@ body { background: var(--bg) var(--paper); color: var(--ink); transition: backgr
 .mega-item b { display: block; font-size: .82rem; font-weight: 800; line-height: 1.5; } .mega-item small { font-size: 11px; color: var(--muted); }
 
 /* ---------- hero banners ---------- */
-.bn { position: relative; overflow: hidden; border-radius: 18px; background: var(--navy); aspect-ratio: 3.04 / 1; box-shadow: var(--sh-2); touch-action: pan-y; }
-@media (min-width: 768px) { .bn { aspect-ratio: 3.04 / 1; border-radius: 24px; } }
+.bn { position: relative; overflow: hidden; border-radius: 18px; background: var(--navy); aspect-ratio: 1.91 / 1; box-shadow: var(--sh-2); touch-action: pan-y; }
+@media (min-width: 768px) { .bn { aspect-ratio: 1.91 / 1; border-radius: 24px; } }
 .bn-track { display: flex; direction: rtl; height: 100%; transition: transform .65s cubic-bezier(.22, .8, .2, 1); will-change: transform; } .bn-track.is-drag { transition: none; }
 .bn-slide { position: relative; flex: 0 0 100%; height: 100%; display: block; overflow: hidden; user-select: none; -webkit-user-drag: none; }
 .bn-slide img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; pointer-events: none; }
@@ -522,7 +522,7 @@ html[data-theme="dark"] .nf-reticle span { background: #fff; }
 @media (max-width: 767px) {
   .top-grid { gap: 12px; }
   .top-grid .deal { order: -1; }
-  .bn { aspect-ratio: 3.04 / 1; border-radius: 14px; }
+  .bn { aspect-ratio: 1.91 / 1; border-radius: 14px; }
   .deal { grid-template-columns: 104px minmax(0,1fr); padding: 12px; gap: 8px 10px; }
   .deal-img { width: 104px; }
   .deal-name { -webkit-line-clamp: 2; font-size: 13px; }

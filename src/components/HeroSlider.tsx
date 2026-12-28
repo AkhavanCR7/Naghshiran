@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { BUILTIN_SLIDES, type SlideCfg } from "@/lib/site-config";
 
 const A = "/images/nq/";
-const AUTOPLAY_MS = 5500;
 
 type Resolved = { id: string; d: string; m: string; alt: string; href: string };
 
@@ -22,12 +21,11 @@ const src = (v: string) => (v.startsWith("/") ? v : `${A}${v}.webp`);
 
 /** Swipe/drag banner carousel: follows the finger, flicks to the next banner, auto-advances, 3D slides + photo banners. */
 export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
-  const list = resolve(slides);
+  // Keep the homepage focused on two curated, static banners. Legacy/admin-added animated slides are intentionally excluded.\n  const list = resolve(slides).filter((slide) => slide.id === "n1" || slide.id === "n2").slice(0, 2);
   const count = list.length;
   const [i, setI] = useState(0);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [paused, setPaused] = useState(false);
   // Only the visible banner is downloaded at first; the next one is fetched just before auto-advance or on first touch.
   const [seen, setSeen] = useState<number[]>([0]);
   const reveal = (...ns: number[]) => setSeen((v) => (ns.every((n) => v.includes(n)) ? v : [...new Set([...v, ...ns])]));

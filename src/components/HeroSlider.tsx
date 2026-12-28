@@ -8,18 +8,18 @@ type Resolved = { id: string; d: string; m: string; alt: string; href: string };
 
 function resolve(slides: SlideCfg[]): Resolved[] {
   return slides
-    .filter((slide) => slide.enabled && (slide.id === "n1" || slide.id === "n2"))
+    .filter((slide) => slide.enabled && (["n1", "n2", "n3", "n4"].includes(slide.id)))
     .map((slide) => {
       const builtin = BUILTIN_SLIDES[slide.id];
       return builtin ? { id: slide.id, d: builtin.d, m: builtin.m, alt: builtin.alt, href: slide.href } : null;
     })
     .filter((slide): slide is Resolved => Boolean(slide))
-    .slice(0, 2);
+    .slice(0, 4);
 }
 
 const src = (value: string) => (value.startsWith("/") ? value : `${A}${value}.webp`);
 
-/** Two curated static photo banners with manual controls only. No autoplay or animated overlays. */
+/** Original photographic store banners with manual controls; no animated overlays. */
 export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const list = resolve(slides);
   const [index, setIndex] = useState(0);

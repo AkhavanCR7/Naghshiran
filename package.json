@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/make-thumbs.mjs",
+    "prebuild": "node scripts/generate-favicon.mjs && node scripts/make-thumbs.mjs",
     "build": "opennextjs-cloudflare build",
     "build:next": "next build",
     "start": "next start",
@@ -23,7 +23,8 @@
     "test:catalog": "tsx tests/catalog-browser.ts",
     "deploy:fresh": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test:seller": "tsx tests/seller-smoke.ts",
-    "catalog:nq-images": "node scripts/generate-nq-product-images.mjs"
+    "catalog:nq-images": "node scripts/generate-nq-product-images.mjs",
+    "predev": "node scripts/generate-favicon.mjs"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

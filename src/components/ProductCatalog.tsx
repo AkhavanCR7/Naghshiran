@@ -81,15 +81,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           {spotlight && <DealSpotlight product={spotlight} />}
         </div>
 
-        <section className="svc" aria-label="مزایای خرید از نقشیران">
-          {SERVICES.map(([path, title, sub]) => (
-            <div key={title}>
-              <span className="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg></span>
-              <span><b>{title}</b><small>{sub}</small></span>
-            </div>
-          ))}
-        </section>
-
         {specialOffers.length > 0 && config.rail.enabled && (
           <section id="special-offers" aria-labelledby="offers-title" className="ofr scroll-mt-36">
             <div className="sec-head">
@@ -102,6 +93,16 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
             <OffersRail products={specialOffers} speed={config.rail.speed} title={config.rail.title} />
           </section>
         )}
+
+        <section className="svc" aria-label="مزایای خرید از نقشیران">
+          {SERVICES.map(([path, title, sub]) => (
+            <div key={title}>
+              <span className="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg></span>
+              <span><b>{title}</b><small>{sub}</small></span>
+            </div>
+          ))}
+        </section>
+
 
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>

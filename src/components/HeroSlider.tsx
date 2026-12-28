@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BUILTIN_SLIDES, type SlideCfg } from "@/lib/site-config";
 
 const A = "/images/nq/";
@@ -23,11 +23,24 @@ const src = (value: string) => (value.startsWith("/") ? value : `${A}${value}.we
 export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const list = resolve(slides);
   const [index, setIndex] = useState(0);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   if (!list.length) return null;
   const active = list[Math.min(index, list.length - 1)];
 
   return (
-    <section className="bn" aria-roledescription="carousel" aria-label="بنرهای نقشیران">
+    <section
+      className="bn"
+      aria-roledescription="carousel"
+      aria-label="بنرهای نقشیران"
+      onPointerDown={(event) => { if (event.pointerType === "touch" || event.pointerType === "pen") pointerStart.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerUp={(event) => {
+        const start = pointerStart.current;
+        pointerStart.current = null;
+        if (!start || Math.abs(event.clientX - start.x) < 44 || Math.abs(event.clientY - start.y) > 80) return;
+        setIndex((value) => (value + (event.clientX < start.x ? 1 : list.length - 1)) % list.length);
+      }}
+      onPointerCancel={() => { pointerStart.current = null; }}
+    >
       <a href={active.href} className="bn-slide" aria-label={active.alt}>
         <picture>
           <source media="(min-width: 768px)" srcSet={src(active.d)} />

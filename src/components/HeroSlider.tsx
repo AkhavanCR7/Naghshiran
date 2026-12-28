@@ -24,6 +24,7 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const list = resolve(slides);
   const [index, setIndex] = useState(0);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
   if (!list.length) return null;
   const active = list[Math.min(index, list.length - 1)];
 
@@ -37,9 +38,11 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
         const start = pointerStart.current;
         pointerStart.current = null;
         if (!start || Math.abs(event.clientX - start.x) < 44 || Math.abs(event.clientY - start.y) > 80) return;
+        suppressClick.current = true;
         setIndex((value) => (value + (event.clientX < start.x ? 1 : list.length - 1)) % list.length);
       }}
       onPointerCancel={() => { pointerStart.current = null; }}
+      onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
     >
       <a href={active.href} className="bn-slide" aria-label={active.alt}>
         <picture>

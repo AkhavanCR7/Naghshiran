@@ -329,19 +329,34 @@ test("receipt limit stays under D1's 2 MB per-row cap", () => {
   );
 });
 
-test("merchant discounts override legacy offers including explicit removal", () => {
-  assert.equal(sellingPrice(212, 1000, 25), 750);
-  assert.equal(sellingPrice(212, 1000, 0), 1000);
+test("merchant discounts override curated offers and explicit zero removes them", () => {
+  // Code 1 is in special-offers.json: NULL uses the curated 20% offer.
+  assert.equal(sellingPrice(1, 1000, null), 800);
+  // An explicit zero from the admin panel must override that curated offer.
+  assert.equal(sellingPrice(1, 1000, 0), 1000);
+  assert.equal(sellingPrice(1, 1000, 25), 750);
   assert.equal(sellingPrice(999999, 999, 17), 829);
-  const product = presentProduct({
-    code: 212,
+  assert.equal(sellingPrice(999999, 999, 150), 999);
+
+  const removed = presentProduct({
+    code: 1,
     price: 1000,
     imageUrl: "/api/product-images/custom",
     discountPercent: 0,
   });
-  assert.equal(product.price, 1000);
-  assert.equal(product.originalPrice, undefined);
-  assert.equal(product.imageUrl, "/api/product-images/custom");
+  assert.equal(removed.price, 1000);
+  assert.equal(removed.discountPercent, 0);
+  assert.equal(removed.originalPrice, undefined);
+  assert.equal(removed.imageUrl, "/api/product-images/custom");
+
+  const curated = presentProduct({
+    code: 1,
+    price: 1000,
+    imageUrl: "/api/product-images/custom",
+    discountPercent: null,
+  });
+  assert.equal(curated.price, 800);
+  assert.equal(curated.originalPrice, 1000);
 });
 
 test("both pickup and courier require recipient identity and phone", () => {

@@ -97,7 +97,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
               <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
                 <i className={c === ALL ? "all" : ""}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                  <img src={c === ALL ? `${IMG}${categoryArt(c)}.webp` : (products.find((p) => p.category === c && p.imageUrl)?.imageUrl ?? `${IMG}${categoryArt(c)}.webp`)} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                 </i>
                 <span>{c}</span>
               </button>

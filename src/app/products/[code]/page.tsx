@@ -79,6 +79,7 @@ export default async function ProductPage({ params }: Props) {
   const site = await getSiteUrl();
   const productUrl = site ? `${site}/products/${product.code}` : `/products/${product.code}`;
   const productImage = (path: string) => path.startsWith("http") || !site ? path : `${site}${path.startsWith("/") ? "" : "/"}${path}`;
+  const detectedBrand = product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim();
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -90,7 +91,7 @@ export default async function ProductPage({ params }: Props) {
       category: product.category,
       image: [productImage(photoVariant(product.imageUrl, "medium")), ...extra.map(productImage)],
       url: productUrl,
-      brand: { "@type": "Brand", name: product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim() || "نقشیران" },
+      ...(detectedBrand ? { brand: { "@type": "Brand", name: detectedBrand } } : {}),
       ...(onRequest
         ? {}
         : {

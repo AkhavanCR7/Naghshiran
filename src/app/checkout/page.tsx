@@ -109,7 +109,7 @@ export default function CheckoutPage() {
       setError("برای ارسال با پیک، آدرس دقیق را وارد کنید");
       return;
     }
-    const normalizedPostalCode = postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "");
+    const normalizedPostalCode = postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g, "");
     if (deliveryMethod === "ship" && !/^\d{10}$/.test(normalizedPostalCode)) {
       setError("کد پستی معتبر ۱۰ رقمی را وارد کنید");
       return;

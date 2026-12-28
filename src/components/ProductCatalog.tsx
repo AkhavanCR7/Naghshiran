@@ -33,7 +33,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   const [activeCategory, setActiveCategory] = useState(initialCategory && categories.includes(initialCategory) ? initialCategory : ALL);
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const [inStock, setInStock] = useState(false);
-  const [more, setMore] = useState({ sig: "", n: 24 });
+  const [more, setMore] = useState({ sig: "", n: 20 });
   const countOf = (c: string) => (c === ALL ? products.length : products.filter((p) => p.category === c).length);
 
   const visibleProducts = useMemo(() => {
@@ -51,9 +51,9 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     return matches.sort((a, b) => categoryRank(a.category ?? "") - categoryRank(b.category ?? "") || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
   }, [products, query, activeCategory, sortOrder, inStock]);
 
-  // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
+  // Render only 20 products initially; reveal the next 20 on demand to keep the first viewport light.
   const sig = `${query}|${activeCategory}|${sortOrder}|${inStock}`;
-  const limit = more.sig === sig ? more.n : 24;
+  const limit = more.sig === sig ? more.n : 20;
   const pageItems = visibleProducts.slice(0, limit);
 
   const specialOffers = useMemo(
@@ -183,8 +183,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
               )}
               {visibleProducts.length > limit && (
                 <div className="more-row">
-                  <button type="button" className="pc-btn" onClick={() => setMore({ sig, n: limit + 24 })}>نمایش {faNum(Math.min(24, visibleProducts.length - limit))} محصول دیگر</button>
-                  <button type="button" className="nq-more" onClick={() => setMore({ sig, n: visibleProducts.length })}>نمایش همه ({faNum(visibleProducts.length)})</button>
+                  <button type="button" className="pc-btn" onClick={() => setMore({ sig, n: limit + 20 })}>نمایش {faNum(Math.min(20, visibleProducts.length - limit))} محصول دیگر</button>
                 </div>
               )}
             </div>

@@ -41,7 +41,7 @@ export const checkoutSchema = z
       }),
     deliveryMethod: z.enum(["ship", "pickup"]),
     address: z.string().trim().max(500).optional().nullable(),
-    postalCode: z.string().trim().transform((value) => value.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "")).optional().nullable(),
+    postalCode: z.string().trim().transform((value) => value.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g, "")).optional().nullable(),
     customerNote: z.string().trim().max(1000).optional().nullable(),
     receiptImage: z
       .string()

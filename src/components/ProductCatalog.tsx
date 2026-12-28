@@ -90,6 +90,117 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           ))}
         </section>
 
+
+
+        <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
+          <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
+          <div className="cc-row">
+            {[ALL, ...categories].map((c) => (
+              <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
+                <i className={c === ALL ? "all" : ""}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                </i>
+                <span>{c}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+}
+
+nt";
+
+import { useMemo, useState } from "react";
+import ProductCard, { type ProductForCard } from "@/components/ProductCard";
+import OffersCarousel from "@/components/OffersCarousel";
+import OffersRail from "@/components/OffersRail";
+import HeroSlider from "@/components/HeroSlider";
+import DealSpotlight from "@/components/DealSpotlight";
+import MyShelves from "@/components/MyShelves";
+import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
+import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
+import { normalizeSearch } from "@/lib/search";
+import { categoryRank, sortCategories } from "@/lib/category-order";
+import { DEFAULT_CONFIG, type SiteConfig } from "@/lib/site-config";
+
+type SortOrder = "featured" | "price-ascending" | "price-descending" | "discount";
+const SORTS: [SortOrder, string][] = [["featured", "پیش‌فرض"], ["discount", "بیشترین تخفیف"], ["price-ascending", "ارزان‌ترین"], ["price-descending", "گران‌ترین"]];
+const IMG = "/images/nq/";
+
+const SERVICES: [string, string, string][] = [
+  ["M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.7 1.7 0 1 0 0-.01M17 19a1.7 1.7 0 1 0 0-.01", "ارسال به سراسر کشور", "پیک یا تحویل حضوری در اصفهان"],
+  ["M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5", "ضمانت اصالت کالا", "خرید مطمئن و بی‌دغدغه"],
+  ["M3 6h18v12H3zM3 10h18M7 15h3", "پرداخت با فیش واریزی", "تأیید سریع توسط فروشگاه"],
+  ["M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 1.5-2 2-5 2", "مشاوره تخصصی", "راهنمای انتخاب مدل مناسب"],
+];
+
+export default function ProductCatalog({ products, initialQuery = "", initialCategory = "", config = DEFAULT_CONFIG }: { products: ProductForCard[]; initialQuery?: string; initialCategory?: string; config?: SiteConfig }) {
+  const categories = useMemo(
+    () => sortCategories([...new Set(products.map((p) => p.category).filter((v): v is string => Boolean(v)))]),
+    [products],
+  );
+  const [query, setQuery] = useState(initialQuery);
+  const [activeCategory, setActiveCategory] = useState(initialCategory && categories.includes(initialCategory) ? initialCategory : ALL);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
+  const [inStock, setInStock] = useState(false);
+  const [more, setMore] = useState({ sig: "", n: 24 });
+  const countOf = (c: string) => (c === ALL ? products.length : products.filter((p) => p.category === c).length);
+
+  const visibleProducts = useMemo(() => {
+    const q = normalizeSearch(query.trim());
+    const matches = products.filter(
+      (p) =>
+        (activeCategory === ALL || p.category === activeCategory) &&
+        (!inStock || p.stock > 0) &&
+        normalizeSearch(`${p.name} ${p.description} ${p.code} ${p.category ?? ""}`).includes(q),
+    );
+    if (sortOrder === "price-ascending") return matches.sort((a, b) => a.price - b.price);
+    if (sortOrder === "price-descending") return matches.sort((a, b) => b.price - a.price);
+    if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+    // Default order: main instruments first, then accessories; available items before sold-out ones.
+    return matches.sort((a, b) => categoryRank(a.category ?? "") - categoryRank(b.category ?? "") || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
+  }, [products, query, activeCategory, sortOrder, inStock]);
+
+  // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
+  const sig = `${query}|${activeCategory}|${sortOrder}|${inStock}`;
+  const limit = more.sig === sig ? more.n : 24;
+  const pageItems = visibleProducts.slice(0, limit);
+
+  const specialOffers = useMemo(
+    () => products.filter((p) => (p.discountPercent ?? 0) > 0 && p.stock > 0).sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)),
+    [products],
+  );
+  const picked = config.spotlight.mode === "pick" ? products.find((p) => p.code === config.spotlight.code && p.stock > 0 && p.price > 0) : undefined;
+  const spotlight = config.spotlight.mode === "off" ? undefined : picked ?? specialOffers[0];
+  const shelves = useMemo(
+    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).slice(0, config.shelves.enabled ? config.shelves.count : 0),
+    [categories, products, config.shelves.enabled, config.shelves.count],
+  );
+  const pickCategory = (c: string) => {
+    setActiveCategory(c);
+    setQuery("");
+    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <main className="dk-page">
+      <div className="wrap stack">
+        <h1 className="sr-only">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+        <div className="top-grid">
+          <HeroSlider slides={config.slides} />
+          {spotlight && <DealSpotlight product={spotlight} />}
+        </div>
+
+        <section className="svc" aria-label="مزایای خرید از نقشیران">
+          {SERVICES.map(([path, title, sub]) => (
+            <div key={title}>
+              <span className="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg></span>
+              <span><b>{title}</b><small>{sub}</small></span>
+            </div>
+          ))}
+        </section>
+
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">

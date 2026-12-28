@@ -56,7 +56,7 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
         onTouchStart={() => pause()}
         onTouchMove={() => pause()}
         onPointerDown={(event) => {
-          if (event.pointerType !== "mouse" || !viewport.current) return;
+          if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || !viewport.current) return;
           drag.current = { active: true, x: event.clientX, left: viewport.current.scrollLeft, moved: 0 };
           viewport.current.setPointerCapture(event.pointerId);
           viewport.current.classList.add("is-dragging");
@@ -66,14 +66,17 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
           if (!drag.current.active || !viewport.current) return;
           const dx = event.clientX - drag.current.x;
           drag.current.moved = Math.max(drag.current.moved, Math.abs(dx));
-          viewport.current.scrollLeft = drag.current.left + dx;
+          if (drag.current.moved > 3) event.preventDefault();
+          viewport.current.scrollLeft = drag.current.left - dx;
         }}
-        onPointerUp={() => {
+        onPointerUp={(event) => {
+          if (viewport.current?.hasPointerCapture(event.pointerId)) viewport.current.releasePointerCapture(event.pointerId);
           drag.current.active = false;
           viewport.current?.classList.remove("is-dragging");
           pause(1200);
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(event) => {
+          if (viewport.current?.hasPointerCapture(event.pointerId)) viewport.current.releasePointerCapture(event.pointerId);
           drag.current.active = false;
           viewport.current?.classList.remove("is-dragging");
           pause(1200);

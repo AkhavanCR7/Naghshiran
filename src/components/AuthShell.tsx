@@ -15,8 +15,9 @@ export default function AuthShell({ children }: { children: ReactNode }) {
             <Logo size={52} />
             <div><b>نقشیران</b><small>تجهیزات تخصصی نقشه‌برداری</small></div>
           </div>
-          <div className="au-reticle" aria-hidden="true">
-            <span className="au-dial" /><span className="au-spin-ring" /><span className="au-cross" /><span className="au-dot" />
+          <div className="au-camera-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="au-camera" src="/images/nq/hero-golden.webp" alt="دوربین نقشه‌برداری زردرنگ" width={520} height={520} />
           </div>
           <p className="au-coords" dir="ltr" aria-hidden="true">N 32°39′ &nbsp;·&nbsp; E 51°40′</p>
           <ul className="au-points">

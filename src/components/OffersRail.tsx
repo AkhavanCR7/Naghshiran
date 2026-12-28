@@ -47,13 +47,14 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
   }, [visible, shown.length, speed]);
 
   return (
-    <div className="nq-offer-marquee" aria-label={`محصولات تخفیف‌دار؛ ${faNum(products.length)} کالا`}>
+    <div className="nq-offer-marquee" role="region" aria-label={`محصولات تخفیف‌دار؛ ${faNum(products.length)} کالا`}>
       <div
         ref={viewport}
         className={`nq-offer-viewport ${visible ? "" : "is-off"}`}
         onMouseEnter={() => pause(60000)}
         onMouseLeave={() => { if (!drag.current.active) pause(1200); }}
         onTouchStart={() => pause()}
+        onTouchMove={() => pause()}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse" || !viewport.current) return;
           drag.current = { active: true, x: event.clientX, left: viewport.current.scrollLeft, moved: 0 };

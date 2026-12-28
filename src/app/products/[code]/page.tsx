@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
@@ -21,7 +22,7 @@ import OffersCarousel from "@/components/OffersCarousel";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ code: string }> };
 
-async function load(code: number): Promise<{ product: ProductForCard; related: ProductForCard[] } | null> {
+async function loadProduct(code: number): Promise<{ product: ProductForCard; related: ProductForCard[] } | null> {
   try {
     const db = await getDb();
     const [row] = await db.select().from(products)
@@ -32,16 +33,18 @@ async function load(code: number): Promise<{ product: ProductForCard; related: P
     const shape = (r: ProductRow): ProductForCard =>
       presentProduct({ id: r.id, code: r.code, name: r.name, description: r.description, price: r.price, imageUrl: r.imageUrl, stock: r.stock, category: r.category, discountPercent: r.discountPercent });
     const relatedRows = await db.select().from(products)
-      .where(and(eq(products.isActive, true), eq(products.category, row.category)))
+      .where(and(eq(products.isActive, true), eq(products.category, row.category), gt(products.stock, 0)))
       .orderBy(asc(products.code))
-      .limit(30);
-    return { product: shape(row), related: relatedRows.filter((r) => r.id !== row.id && r.stock > 0).slice(0, 10).map(shape) };
+      .limit(11);
+    return { product: shape(row), related: relatedRows.filter((r) => r.id !== row.id).slice(0, 10).map(shape) };
   } catch {
     const item = CATALOG_PRODUCTS.find((p) => p.code === code);
     if (!item) return null;
     return { product: presentProduct({ ...item, canPurchase: false }), related: [] };
   }
 }
+
+const load = cache(loadProduct);
 
 const specsOf = (description: string) =>
   description.replace(/^کد محصول:[^—]*—\s*/, "").split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);

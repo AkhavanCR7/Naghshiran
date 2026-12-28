@@ -6,10 +6,10 @@ export type BuiltinSlide = { label: string; kind: SlideKind; d: string; m: strin
 
 /** Slides that ship with the site. Ids are stable; the manager can reorder or switch them off. */
 export const BUILTIN_SLIDES: Record<string, BuiltinSlide> = {
-  n1: { label: "بنر ۱: تجهیزات تخصصی نقشه‌برداری", kind: "img", d: "/images/nq/hero-static-1.svg", m: "/images/nq/hero-static-1-m.svg", alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری، دقت، کیفیت و اطمینان در هر پروژه", href: "#shop" },
-  n2: { label: "بنر ۲: فروشگاه تخصصی نقشیران", kind: "img", d: "/images/nq/hero-static-2.svg", m: "/images/nq/hero-static-2-m.svg", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، ضمانت اصالت کالا، ارسال به سراسر کشور", href: "#categories" },
-  n3: { label: "بنر ۳: کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای", kind: "img", d: "hero-n3", m: "hero-n3-m", alt: "نقشیران؛ کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای و تحویل حضوری در اصفهان", href: "#shop" },
-  n4: { label: "بنر ۴: توتال استیشن و برج میلاد", kind: "img", d: "hero-n4", m: "hero-n4-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، مشاوره تخصصی و ارسال سریع", href: "#special-offers" },
+  n1: { label: "بنر ۱: تجهیزات تخصصی نقشه‌برداری", kind: "img", d: "/images/nq/hero-n1.webp", m: "/images/nq/hero-n1-m.webp", alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری، دقت، کیفیت و اطمینان در هر پروژه", href: "#shop" },
+  n2: { label: "بنر ۲: فروشگاه تخصصی نقشیران", kind: "img", d: "/images/nq/hero-n2.webp", m: "/images/nq/hero-n2-m.webp", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، ضمانت اصالت کالا، ارسال به سراسر کشور", href: "#categories" },
+  n3: { label: "بنر ۳: کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای", kind: "img", d: "/images/nq/hero-n3.webp", m: "/images/nq/hero-n3-m.webp", alt: "نقشیران؛ کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای و تحویل حضوری در اصفهان", href: "#shop" },
+  n4: { label: "بنر ۴: توتال استیشن و برج میلاد", kind: "img", d: "/images/nq/hero-n4.webp", m: "/images/nq/hero-n4-m.webp", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، مشاوره تخصصی و ارسال سریع", href: "#special-offers" },
 };
 
 export type SlideCfg = {
@@ -33,7 +33,7 @@ export type SiteConfig = {
   contact: { whatsapp: string; telegram: string };
 };
 
-export const DEFAULT_SLIDE_ORDER = ["n1", "n2"];
+export const DEFAULT_SLIDE_ORDER = ["n1", "n2", "n3", "n4"];
 
 export const DEFAULT_CONFIG: SiteConfig = {
   announcement: { enabled: true, text: "ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا" },
@@ -74,7 +74,7 @@ export function mergeConfig(raw: unknown): SiteConfig {
     }
   }
   // Built-in slides that are missing from the saved list are appended (e.g. after an update).
-  for (const id of DEFAULT_SLIDE_ORDER) if (!seen.has(id) && (!Array.isArray(r.slides) || r.slides.length === 0)) slides.push({ id, enabled: true, href: BUILTIN_SLIDES[id].href });
+  for (const id of DEFAULT_SLIDE_ORDER) if (!seen.has(id)) slides.push({ id, enabled: true, href: BUILTIN_SLIDES[id].href });
   const ann = r.announcement ?? {};
   const rail = r.rail ?? {};
   const spot = r.spotlight ?? {};

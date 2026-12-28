@@ -6,7 +6,7 @@ const source = resolve("public/images/nq/login-totalstation.png");
 const target = resolve("public/favicon.ico");
 
 // Use the actual transparent total-station product illustration already in
-// the project. Crop to a square and resize to a crisp, lightweight 64px icon.
+// the project. Fit into a square and resize to a crisp, lightweight 64px icon.
 const png = await sharp(await readFile(source))
   .resize(64, 64, { fit: "contain", background: { r: 11, g: 23, b: 48, alpha: 1 } })
   .png()

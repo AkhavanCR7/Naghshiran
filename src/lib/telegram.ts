@@ -19,6 +19,7 @@ type OrderForTelegram = {
   phone: string;
   deliveryMethod: string;
   address: string | null;
+  postalCode: string | null;
   receiptImage: string; // data URL (base64)
   items: OrderItemLite[];
 };
@@ -67,7 +68,7 @@ export async function notifyAdminsAboutOrder(order: OrderForTelegram) {
   const deliveryText =
     order.deliveryMethod === "pickup"
       ? "تحویل حضوری از فروشگاه (اصفهان، خیابان استانداری، نبش خیابان فرشادی، فروشگاه نقشیران)"
-      : `ارسال با پیک به آدرس:\n${order.address ?? "-"}`;
+      : `ارسال با پیک به آدرس:\n${order.address ?? "-"}\nکد پستی: ${order.postalCode ?? "-"}`;
 
   const caption = [
     `🧾 سفارش جدید شماره #${order.id}`,

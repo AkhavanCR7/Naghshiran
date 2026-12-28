@@ -562,3 +562,33 @@ html[data-theme="dark"] .nf-reticle span { background: #fff; }
 .ft .ft-ic { width:32px; height:32px; border-radius:9px; }
 .ft-stripe { display:none; }
 @media (max-width: 639px) { .ft-grid { grid-template-columns:1fr; } }
+
+
+/* Compact hero and unified pointer-drag behavior for every horizontal rail. */
+.bn {
+  aspect-ratio: 3.15 / 1;
+  max-height: 290px;
+  min-height: 150px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bn-slide { -webkit-user-drag: none; }
+.nq-offer-viewport, .offers-track {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nq-offer-viewport.is-dragging, .offers-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+@media (max-width: 767px) {
+  .bn { aspect-ratio: 2.25 / 1; max-height: 168px; min-height: 118px; border-radius: 13px; }
+}
+@media (min-width: 768px) {
+  .bn { aspect-ratio: 3.15 / 1; max-height: 290px; min-height: 190px; border-radius: 20px; }
+}

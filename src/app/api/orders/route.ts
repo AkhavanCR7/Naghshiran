@@ -29,6 +29,7 @@ export async function GET() {
         phone: orders.phone,
         deliveryMethod: orders.deliveryMethod,
         address: orders.address,
+        postalCode: orders.postalCode,
         customerNote: orders.customerNote,
         adminNote: orders.adminNote,
         createdAt: orders.createdAt,
@@ -199,7 +200,7 @@ export async function POST(req: Request) {
       await rawDb.batch([
         rawDb
           .prepare(
-            "INSERT INTO orders (user_id, status, total_amount, full_name, phone, delivery_method, address, customer_note, receipt_image) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO orders (user_id, status, total_amount, full_name, phone, delivery_method, address, postal_code, customer_note, receipt_image) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)",
           )
           .bind(
             user.id,
@@ -208,6 +209,7 @@ export async function POST(req: Request) {
             data.phone,
             data.deliveryMethod,
             data.deliveryMethod === "ship" ? data.address : null,
+            data.deliveryMethod === "ship" ? data.postalCode : null,
             data.customerNote ?? null,
             data.receiptImage,
           ),
@@ -274,6 +276,7 @@ export async function POST(req: Request) {
         phone: data.phone,
         deliveryMethod: data.deliveryMethod,
         address: data.address ?? null,
+        postalCode: data.postalCode ?? null,
         receiptImage: data.receiptImage,
         items: itemsForInsert,
       });

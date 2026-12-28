@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
@@ -24,12 +24,18 @@ type Props = { params: Promise<{ code: string }> };
 async function load(code: number): Promise<{ product: ProductForCard; related: ProductForCard[] } | null> {
   try {
     const db = await getDb();
-    const rows = await db.select().from(products).where(eq(products.isActive, true));
-    const row = rows.find((r) => r.code === code);
+    const [row] = await db.select().from(products)
+      .where(and(eq(products.isActive, true), eq(products.code, code)))
+      .limit(1);
     if (!row) return null;
-    const shape = (r: (typeof rows)[number]): ProductForCard =>
+    type ProductRow = typeof row;
+    const shape = (r: ProductRow): ProductForCard =>
       presentProduct({ id: r.id, code: r.code, name: r.name, description: r.description, price: r.price, imageUrl: r.imageUrl, stock: r.stock, category: r.category, discountPercent: r.discountPercent });
-    return { product: shape(row), related: rows.filter((r) => r.category === row.category && r.id !== row.id && r.stock > 0).slice(0, 10).map(shape) };
+    const relatedRows = await db.select().from(products)
+      .where(and(eq(products.isActive, true), eq(products.category, row.category)))
+      .orderBy(asc(products.code))
+      .limit(30);
+    return { product: shape(row), related: relatedRows.filter((r) => r.id !== row.id && r.stock > 0).slice(0, 10).map(shape) };
   } catch {
     const item = CATALOG_PRODUCTS.find((p) => p.code === code);
     if (!item) return null;

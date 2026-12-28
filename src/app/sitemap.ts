@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getRawDb } from "@/db";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { getSiteUrl } from "@/lib/site-url";
+import { photoVariant } from "@/lib/image-url";
 
 export const dynamic = "force-dynamic";
 
@@ -10,18 +11,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = await getSiteUrl();
   if (!site) return [];
 
-  let rows: { code: number; category: string; at: number }[] = [];
+  let rows: { code: number; category: string; at: number; imageUrl: string }[] = [];
   try {
     const db = await getRawDb();
-    const res = await db.prepare("SELECT code, category, updated_at AS at FROM products WHERE is_active = 1 ORDER BY code").all<{ code: number; category: string; at: number }>();
+    const res = await db.prepare("SELECT code, category, updated_at AS at, image_url AS imageUrl FROM products WHERE is_active = 1 ORDER BY code").all<{ code: number; category: string; at: number }>();
     // An intentionally empty database must not advertise fallback URLs that render 404.
     rows = res.results ?? [];
   } catch {
     // Only fall back when D1 is unavailable; product and category pages use the same fallback.
-    rows = CATALOG_PRODUCTS.map((p) => ({ code: p.code, category: p.category, at: 0 }));
+    rows = CATALOG_PRODUCTS.map((p) => ({ code: p.code, category: p.category, at: 0, imageUrl: p.imageUrl }));
   }
 
-  const image = (code: number) => (code > 0 && code < 200 ? [`${site}/images/products/m/NQ-${String(code).padStart(3, "0")}_main.webp`] : undefined);
+  const image = (imageUrl: string) => {
+    if (!imageUrl) return undefined;
+    const optimized = photoVariant(imageUrl, "medium");
+    if (/^https:\/\//i.test(optimized)) return [optimized];
+    if (optimized.startsWith("/")) return [`${site}${optimized}`];
+    return undefined;
+  };
   const categories = [...new Set(rows.map((r) => r.category).filter(Boolean))];
   return [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
@@ -31,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(Number(p.at) > 0 ? { lastModified: new Date(Number(p.at)) } : {}),
       changeFrequency: "weekly" as const,
       priority: 0.8,
-      images: image(p.code),
+      images: image(p.imageUrl),
     })),
   ];
 }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>نقشیران</title>
+  <g stroke="#0b1730" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ffb300" d="M37 18h54a9 9 0 0 1 9 9v61a13 13 0 0 1-13 13H41a13 13 0 0 1-13-13V27a9 9 0 0 1 9-9Z"/>
+    <path fill="#13264d" d="M43 8h42v16H43z"/>
+    <path fill="#1d2b45" d="M16 43h25v19H16z"/>
+    <circle cx="76" cy="50" r="23" fill="#071022"/>
+    <circle cx="76" cy="50" r="15" fill="#145b91" stroke="#d7eaff" stroke-width="3"/>
+    <circle cx="72" cy="45" r="5" fill="#fff" stroke="none"/>
+    <rect x="42" y="77" width="48" height="20" rx="4" fill="#13264d"/>
+    <rect x="49" y="81" width="19" height="11" rx="2" fill="#5bb5e8" stroke="none"/>
+    <circle cx="79" cy="86" r="3" fill="#ffb300" stroke="none"/>
+    <path fill="#1d2b45" d="M49 98h31v12H49zM36 108h57v10H36z"/>
+  </g>
+</svg>

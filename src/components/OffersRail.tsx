@@ -2,43 +2,106 @@
 
 import { useEffect, useRef, useState } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
-import { RAIL_SECONDS_PER_CARD, type SiteConfig } from "@/lib/site-config";
 import { faNum } from "@/lib/format";
 
-/** A clean, smooth product marquee inspired by modern marketplace offer strips. */
-export default function OffersRail({ products, speed = "slow" }: { products: ProductForCard[]; speed?: SiteConfig["rail"]["speed"]; title?: string }) {
-  const shown = products.slice(0, 8);
-  const base = shown.length < 6 ? [...shown, ...shown] : shown;
-  const seconds = Math.max(34, Math.round(base.length * RAIL_SECONDS_PER_CARD[speed] + 8));
-  const box = useRef<HTMLDivElement>(null);
+/** Slow horizontal offers rail with native touch scrolling, mouse dragging and manual arrows. */
+export default function OffersRail({ products }: { products: ProductForCard[]; speed?: "slow" | "normal" | "fast"; title?: string }) {
+  const shown = products.slice(0, 12);
+  const viewport = useRef<HTMLDivElement>(null);
+  const drag = useRef({ active: false, x: 0, left: 0, moved: 0 });
+  const pausedUntil = useRef(0);
   const [visible, setVisible] = useState(true);
 
+  const pause = (duration = 6000) => { pausedUntil.current = Date.now() + duration; };
+  const move = (direction: 1 | -1) => {
+    const el = viewport.current;
+    if (!el) return;
+    pause();
+    const card = el.querySelector<HTMLElement>(".nq-offer-item");
+    const distance = (card?.getBoundingClientRect().width ?? 180) + 16;
+    const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 12;
+    if (direction === 1 && atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+    else el.scrollBy({ left: direction === 1 ? -distance : distance, behavior: "smooth" });
+  };
+
   useEffect(() => {
-    const el = box.current;
+    const el = viewport.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "120px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const group = (copy: number) => (
-    <div className="nq-offer-group" aria-hidden={copy > 0 ? true : undefined}>
-      {base.map((p, i) => (
-        <div key={`${copy}-${p.id}-${i}`} className="nq-offer-item">
-          <ProductCard product={p} index={copy === 0 ? i : 60 + i} compact />
-        </div>
-      ))}
-    </div>
-  );
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const el = viewport.current;
+      if (!el || !visible || document.hidden || Date.now() < pausedUntil.current || shown.length < 2) return;
+      const card = el.querySelector<HTMLElement>(".nq-offer-item");
+      const distance = (card?.getBoundingClientRect().width ?? 180) + 16;
+      const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 12;
+      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: -distance, behavior: "smooth" });
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [visible, shown.length]);
 
   return (
-    <div ref={box} className={`nq-offer-marquee ${visible ? "" : "is-off"}`} aria-label={`محصولات تخفیف‌دار؛ ${faNum(products.length)} کالا`}>
-      <div className="nq-offer-viewport">
-        <div className="nq-offer-track" style={{ ["--offer-duration" as string]: `${seconds}s` }}>
-          {group(0)}
-          {group(1)}
+    <div className="nq-offer-marquee" aria-label={`محصولات تخفیف‌دار؛ ${faNum(products.length)} کالا`}>
+      <div
+        ref={viewport}
+        className={`nq-offer-viewport ${visible ? "" : "is-off"}`}
+        onMouseEnter={() => pause(60000)}
+        onMouseLeave={() => { if (!drag.current.active) pause(1200); }}
+        onTouchStart={() => pause()}
+        onPointerDown={(event) => {
+          if (event.pointerType !== "mouse" || !viewport.current) return;
+          drag.current = { active: true, x: event.clientX, left: viewport.current.scrollLeft, moved: 0 };
+          viewport.current.setPointerCapture(event.pointerId);
+          viewport.current.classList.add("is-dragging");
+          pause(60000);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current.active || !viewport.current) return;
+          const dx = event.clientX - drag.current.x;
+          drag.current.moved = Math.max(drag.current.moved, Math.abs(dx));
+          viewport.current.scrollLeft = drag.current.left + dx;
+        }}
+        onPointerUp={() => {
+          drag.current.active = false;
+          viewport.current?.classList.remove("is-dragging");
+          pause(1200);
+        }}
+        onPointerCancel={() => {
+          drag.current.active = false;
+          viewport.current?.classList.remove("is-dragging");
+          pause(1200);
+        }}
+        onClickCapture={(event) => {
+          if (drag.current.moved > 6) {
+            event.preventDefault();
+            event.stopPropagation();
+            drag.current.moved = 0;
+          }
+        }}
+      >
+        <div className="nq-offer-track">
+          {shown.map((product, index) => (
+            <div key={product.id} className="nq-offer-item">
+              <ProductCard product={product} index={index} compact />
+            </div>
+          ))}
         </div>
       </div>
+      {shown.length > 1 && (
+        <>
+          <button type="button" className="nq-offer-arrow nq-offer-prev" aria-label="محصولات قبلی" onClick={() => move(-1)}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <button type="button" className="nq-offer-arrow nq-offer-next" aria-label="محصولات بعدی" onClick={() => move(1)}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
+        </>
+      )}
     </div>
   );
 }

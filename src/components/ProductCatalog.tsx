@@ -97,13 +97,15 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
               <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
                 <i className={c === ALL ? "all" : ""}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c === ALL ? `${IMG}${categoryArt(c)}.webp` : (products.find((p) => p.category === c && p.imageUrl)?.imageUrl ?? `${IMG}${categoryArt(c)}.webp`)} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                  <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                 </i>
                 <span>{c}</span>
               </button>
             ))}
           </div>
         </section>
+
+}
 
         {specialOffers.length > 0 && config.rail.enabled && (
           <section id="special-offers" aria-labelledby="offers-title" className="ofr scroll-mt-36">
@@ -116,7 +118,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
             </div>
             <OffersRail products={specialOffers} speed={config.rail.speed} title={config.rail.title} />
           </section>
-        )}
+        )
 
         {config.promos.wide && <a href="#shop" className="promo promo-wide" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
           {/* eslint-disable-next-line @next/next/no-img-element */}

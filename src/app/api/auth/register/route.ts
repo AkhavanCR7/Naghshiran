@@ -1,4 +1,5 @@
 import { getDb } from "@/db";
+import { reserveRegistrationAttempt } from "@/lib/login-limit";
 import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import {
@@ -76,6 +77,18 @@ export async function POST(req: Request) {
       { error: "این نام کاربری قابل ثبت نیست" },
       { status: 409 },
     );
+  }
+
+  try {
+    if (!(await reserveRegistrationAttempt(parsed.data.username, req))) {
+      return Response.json(
+        { error: "تعداد درخواست‌های ثبت‌نام زیاد است؛ ۱۵ دقیقه دیگر دوباره تلاش کنید" },
+        { status: 429, headers: { "Retry-After": "900" } },
+      );
+    }
+  } catch (error) {
+    console.error("[auth/register] rate limit check failed", error);
+    return Response.json({ error: "ثبت‌نام موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید" }, { status: 503 });
   }
 
   try {

@@ -35,6 +35,7 @@ type AdminOrder = {
   phone: string;
   deliveryMethod: string;
   address: string | null;
+  postalCode: string | null;
   customerNote: string | null;
   adminNote: string | null;
   telegramStatus: string;
@@ -336,6 +337,7 @@ export default function AdminDashboard() {
                   </p>
                   <p className="mt-2 font-black text-white">{detail.deliveryMethod === "pickup" ? "تحویل حضوری" : "ارسال با پیک"}</p>
                   <p className="mt-1 leading-6 text-[var(--muted)]">{detail.deliveryMethod === "pickup" ? STORE_ADDRESS : detail.address || "آدرس ثبت نشده"}</p>
+                  {detail.deliveryMethod !== "pickup" && <p className="mt-2 text-xs font-bold text-amber-200">کد پستی: <b dir="ltr">{detail.postalCode || "ثبت نشده"}</b></p>}
                 </div>
               </div>
 

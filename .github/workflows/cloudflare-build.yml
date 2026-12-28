@@ -26,5 +26,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Test checkout and database invariants
+        run: npm test
+
       - name: Build OpenNext
         run: npm run build

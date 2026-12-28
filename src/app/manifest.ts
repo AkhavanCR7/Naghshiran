@@ -12,6 +12,6 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: "rtl",
     background_color: "#0b1730",
     theme_color: "#0b1730",
-    icons: [{ src: "/images/nq/login-totalstation.png", sizes: "250x360", type: "image/png", purpose: "any" }],
+    icons: [{ src: "/favicon.ico", sizes: "64x64", type: "image/x-icon", purpose: "any" }],
   };
 }

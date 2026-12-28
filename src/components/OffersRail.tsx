@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import { faNum } from "@/lib/format";
+import { RAIL_SECONDS_PER_CARD } from "@/lib/site-config";
 
 /** Slow horizontal offers rail with native touch scrolling, mouse dragging and manual arrows. */
-export default function OffersRail({ products }: { products: ProductForCard[]; speed?: "slow" | "normal" | "fast"; title?: string }) {
+export default function OffersRail({ products, speed = "slow" }: { products: ProductForCard[]; speed?: "slow" | "normal" | "fast"; title?: string }) {
   const shown = products.slice(0, 12);
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, x: 0, left: 0, moved: 0 });
@@ -41,9 +42,9 @@ export default function OffersRail({ products }: { products: ProductForCard[]; s
       const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 12;
       if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
       else el.scrollBy({ left: -distance, behavior: "smooth" });
-    }, 6500);
+    }, RAIL_SECONDS_PER_CARD[speed] * 1000);
     return () => window.clearInterval(timer);
-  }, [visible, shown.length]);
+  }, [visible, shown.length, speed]);
 
   return (
     <div className="nq-offer-marquee" aria-label={`محصولات تخفیف‌دار؛ ${faNum(products.length)} کالا`}>

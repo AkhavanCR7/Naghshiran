@@ -58,6 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = config.seo.description || DESCRIPTION;
   return {
     ...(site ? { metadataBase: new URL(site) } : {}),
+    alternates: { canonical: "/" },
     title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
     description,
     applicationName: "نقشیران",
@@ -67,6 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/favicon.ico", apple: "/images/profile.png" },
     openGraph: {
       type: "website",
+      ...(site ? { url: site } : {}),
       locale: "fa_IR",
       siteName: "نقشیران",
       title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",

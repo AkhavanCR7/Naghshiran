@@ -12,8 +12,8 @@ export function categoryArt(name: string): string {
   if (has(/ترازیاب|نیوو|level/)) return "p-rotary";
   if (has(/سهپایه|پایه/)) return "p-tripod";
   if (has(/شاخص|جالون|شاقول|منشور/)) return "p-handheld";
-  if (has(/مترچرخدار|چرخدار/)) return "i-target";
-  if (has(/مترلیزری|اندازهگیری/)) return "i-target";
+  if (has(/متر\\s*چرخدار|چرخدار/)) return "p-handheld";
+  if (has(/متر\\s*لیزری|اندازه\\s*گیری/)) return "i-compass";
   if (has(/gnss|gps|جیپیاس|گیرنده|ماهواره|ژئودز/)) return "p-gnss";
   if (has(/بیسیم|رادیو|کنترلر|دستی/)) return "p-handheld";
   if (has(/خطتراز|لیزری/)) return "p-rotary";

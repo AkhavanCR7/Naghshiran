@@ -19,6 +19,7 @@ CREATE TABLE `orders` (
 	`phone` text(32) NOT NULL,
 	`delivery_method` text(16) NOT NULL,
 	`address` text,
+	`postal_code` text,
 	`receipt_image` text NOT NULL,
 	`admin_note` text,
 	`telegram_status` text(16) DEFAULT 'not_sent' NOT NULL,

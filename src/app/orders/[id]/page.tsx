@@ -103,6 +103,7 @@ export default async function OrderDetailPage({
             <p className="mt-1 leading-6 text-[var(--muted)]">
               {order.deliveryMethod === "ship" ? order.address : STORE_ADDRESS}
             </p>
+            {order.deliveryMethod === "ship" && <p className="mt-2 text-xs font-bold text-amber-200">کد پستی: <b dir="ltr">{order.postalCode || "—"}</b></p>}
           </div>
         </div>
 

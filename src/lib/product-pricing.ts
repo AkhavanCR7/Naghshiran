@@ -9,7 +9,7 @@ export function sellingPrice(
   basePrice: number,
   discountPercent?: number | null,
 ): number {
-  const percent = discountPercent ?? discounts.get(code) ?? 0;
+  const percent = (discountPercent ?? 0) > 0 ? discountPercent! : discounts.get(code) ?? 0;
   return Math.round((basePrice * (100 - percent)) / 100);
 }
 
@@ -21,8 +21,12 @@ export function presentProduct<
     discountPercent?: number | null;
   },
 >(product: T) {
+  // A zero/null database value means "use the curated storefront offer".
+  // Positive admin-entered percentages still take precedence.
   const discountPercent =
-    product.discountPercent ?? discounts.get(product.code) ?? 0;
+    (product.discountPercent ?? 0) > 0
+      ? product.discountPercent!
+      : discounts.get(product.code) ?? 0;
   // Replace old seeded schematic URLs, but preserve custom merchant photos.
   const imageUrl =
     !product.imageUrl ||

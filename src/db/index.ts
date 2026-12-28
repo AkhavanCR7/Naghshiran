@@ -86,21 +86,26 @@ const readyByDatabase = new WeakMap<D1Database, Promise<void>>();
  * so inspect the table before applying this additive change.
  */
 async function ensureOptionalColumns(database: D1Database) {
-  const table = await database.prepare("PRAGMA table_info(orders)").all();
-  const columns = new Set(
-    (table.results ?? []).map((row) =>
-      String((row as { name?: unknown }).name),
-    ),
-  );
-  if (!columns.has("customer_note")) {
-    await database
-      .prepare("ALTER TABLE orders ADD COLUMN customer_note TEXT")
-      .run();
-  }
-  if (!columns.has("postal_code")) {
-    await database
-      .prepare("ALTER TABLE orders ADD COLUMN postal_code TEXT")
-      .run();
+  for (const [column, definition] of [
+    ["customer_note", "TEXT"],
+    ["postal_code", "TEXT"],
+  ]) {
+    const current = await database
+      .prepare("PRAGMA table_info(orders)")
+      .all<{ name: string }>();
+    if (!current.results.some((row) => row.name === column)) {
+      try {
+        await database
+          .prepare(`ALTER TABLE orders ADD COLUMN ${column} ${definition}`)
+          .run();
+      } catch (error) {
+        // Another Worker isolate may have added the same column concurrently.
+        const refreshed = await database
+          .prepare("PRAGMA table_info(orders)")
+          .all<{ name: string }>();
+        if (!refreshed.results.some((row) => row.name === column)) throw error;
+      }
+    }
   }
   for (const [tableName, column, definition] of [
     ["products", "discount_percent", "INTEGER"],

@@ -70,7 +70,7 @@ async function ensureInitialAdmin(database: D1Database) {
 const SCHEMA_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, username TEXT NOT NULL, password_hash TEXT NOT NULL, full_name TEXT, phone TEXT, is_admin INTEGER DEFAULT 0 NOT NULL, created_at INTEGER DEFAULT ${NOW_MS} NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, code INTEGER NOT NULL, name TEXT NOT NULL, description TEXT DEFAULT '' NOT NULL, category TEXT DEFAULT 'سایر' NOT NULL, price INTEGER NOT NULL, image_url TEXT DEFAULT '' NOT NULL, is_active INTEGER DEFAULT 1 NOT NULL, stock INTEGER DEFAULT 0 NOT NULL, created_at INTEGER DEFAULT ${NOW_MS} NOT NULL, updated_at INTEGER DEFAULT ${NOW_MS} NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, user_id INTEGER NOT NULL, status TEXT DEFAULT 'pending' NOT NULL, total_amount INTEGER NOT NULL, full_name TEXT NOT NULL, phone TEXT NOT NULL, delivery_method TEXT NOT NULL, address TEXT, customer_note TEXT, receipt_image TEXT NOT NULL, admin_note TEXT, telegram_status TEXT DEFAULT 'not_sent' NOT NULL, created_at INTEGER DEFAULT ${NOW_MS} NOT NULL, updated_at INTEGER DEFAULT ${NOW_MS} NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id))`,
+  `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, user_id INTEGER NOT NULL, status TEXT DEFAULT 'pending' NOT NULL, total_amount INTEGER NOT NULL, full_name TEXT NOT NULL, phone TEXT NOT NULL, delivery_method TEXT NOT NULL, address TEXT, postal_code TEXT, customer_note TEXT, receipt_image TEXT NOT NULL, admin_note TEXT, telegram_status TEXT DEFAULT 'not_sent' NOT NULL, created_at INTEGER DEFAULT ${NOW_MS} NOT NULL, updated_at INTEGER DEFAULT ${NOW_MS} NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id))`,
   `CREATE TABLE IF NOT EXISTS order_items (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, order_id INTEGER NOT NULL, product_id INTEGER, product_name TEXT NOT NULL, product_code INTEGER NOT NULL, unit_price INTEGER NOT NULL, quantity INTEGER NOT NULL, FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE, FOREIGN KEY (product_id) REFERENCES products(id))`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS products_code_unique ON products(code)`,
@@ -86,16 +86,26 @@ const readyByDatabase = new WeakMap<D1Database, Promise<void>>();
  * so inspect the table before applying this additive change.
  */
 async function ensureOptionalColumns(database: D1Database) {
-  const table = await database.prepare("PRAGMA table_info(orders)").all();
-  const columns = new Set(
-    (table.results ?? []).map((row) =>
-      String((row as { name?: unknown }).name),
-    ),
-  );
-  if (!columns.has("customer_note")) {
-    await database
-      .prepare("ALTER TABLE orders ADD COLUMN customer_note TEXT")
-      .run();
+  for (const [column, definition] of [
+    ["customer_note", "TEXT"],
+    ["postal_code", "TEXT"],
+  ]) {
+    const current = await database
+      .prepare("PRAGMA table_info(orders)")
+      .all<{ name: string }>();
+    if (!current.results.some((row) => row.name === column)) {
+      try {
+        await database
+          .prepare(`ALTER TABLE orders ADD COLUMN ${column} ${definition}`)
+          .run();
+      } catch (error) {
+        // Another Worker isolate may have added the same column concurrently.
+        const refreshed = await database
+          .prepare("PRAGMA table_info(orders)")
+          .all<{ name: string }>();
+        if (!refreshed.results.some((row) => row.name === column)) throw error;
+      }
+    }
   }
   for (const [tableName, column, definition] of [
     ["products", "discount_percent", "INTEGER"],

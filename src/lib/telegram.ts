@@ -19,6 +19,7 @@ type OrderForTelegram = {
   phone: string;
   deliveryMethod: string;
   address: string | null;
+  postalCode: string | null;
   receiptImage: string; // data URL (base64)
   items: OrderItemLite[];
 };
@@ -74,6 +75,7 @@ export async function notifyAdminsAboutOrder(order: OrderForTelegram) {
     "",
     `👤 نام گیرنده: ${order.fullName}`,
     `📱 شماره تماس: ${order.phone}`,
+    ...(order.deliveryMethod === "ship" ? [`📮 کد پستی: ${order.postalCode ?? "-"}`] : []),
     `🚚 روش تحویل: ${deliveryText}`,
     "",
     "🛒 اقلام سفارش:",

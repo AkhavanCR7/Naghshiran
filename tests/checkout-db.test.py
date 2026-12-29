@@ -9,6 +9,8 @@ class CheckoutTests(unittest.TestCase):
         self.db = sqlite3.connect(':memory:')
         self.db.executescript(Path('drizzle/0000_unique_wallop.sql').read_text())
         self.db.executescript(Path('drizzle/0001_safe_checkout.sql').read_text())
+        # Mirrors the additive, PRAGMA-guarded postal_code upgrade in src/db/index.ts.
+        self.db.execute('ALTER TABLE orders ADD COLUMN postal_code TEXT')
         self.db.execute("INSERT INTO users(username,password_hash) VALUES ('test','hash')")
         self.db.execute("INSERT INTO products(code,name,price,stock) VALUES (212,'Tape',100,2)")
         self.db.commit()
@@ -19,6 +21,11 @@ class CheckoutTests(unittest.TestCase):
             self.db.execute("INSERT INTO order_items(order_id,product_id,product_name,product_code,unit_price,quantity) VALUES ((SELECT order_id FROM order_submissions WHERE request_key=?),1,'Tape',212,?,?)", (key,price,qty))
     def stock(self):
         return self.db.execute('SELECT stock FROM products').fetchone()[0]
+    def test_orders_store_shipping_postal_code(self):
+        columns = {row[1] for row in self.db.execute('PRAGMA table_info(orders)')}
+        self.assertIn('postal_code', columns)
+        self.db.execute("INSERT INTO orders(user_id,total_amount,full_name,phone,delivery_method,address,postal_code,receipt_image) VALUES (1,100,'test','09131147897','ship','address','8156734521','data')")
+        self.assertEqual(self.db.execute('SELECT postal_code FROM orders').fetchone()[0], '8156734521')
     def test_reserve_release_once_and_rejected_terminal(self):
         self.submit('one')
         self.assertEqual(self.stock(),1)

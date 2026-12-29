@@ -49,6 +49,7 @@ export async function GET(
         phone: orders.phone,
         deliveryMethod: orders.deliveryMethod,
         address: orders.address,
+        postalCode: orders.postalCode,
         customerNote: orders.customerNote,
         receiptImage: orders.receiptImage,
         adminNote: orders.adminNote,

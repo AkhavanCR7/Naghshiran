@@ -35,6 +35,7 @@ export default function CheckoutPage() {
     "ship",
   );
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [customerNote, setCustomerNote] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
   const [error, setError] = useState("");
@@ -108,6 +109,11 @@ export default function CheckoutPage() {
       setError("برای ارسال با پیک، آدرس دقیق را وارد کنید");
       return;
     }
+    const normalizedPostalCode = postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g, "");
+    if (deliveryMethod === "ship" && !/^\d{10}$/.test(normalizedPostalCode)) {
+      setError("کد پستی معتبر ۱۰ رقمی را وارد کنید");
+      return;
+    }
 
     submitLock.current = true;
     setSubmitting(true);
@@ -121,6 +127,7 @@ export default function CheckoutPage() {
         phone: phone ?? user.phone ?? "",
         deliveryMethod,
         address: deliveryMethod === "ship" ? address : null,
+        postalCode: deliveryMethod === "ship" ? normalizedPostalCode : null,
         customerNote: customerNote.trim() || null,
         receiptImage: receiptPreview,
         expectedTotal: totalAmount,
@@ -262,6 +269,9 @@ export default function CheckoutPage() {
                 className="input-field resize-none"
                 placeholder="استان، شهر، خیابان، کوچه، پلاک، واحد"
               />
+              <label htmlFor="checkout-postal-code" className="mb-1.5 mt-3 block text-xs font-bold text-[var(--muted)]">کد پستی ۱۰ رقمی <b className="text-rose-400">*</b></label>
+              <input id="checkout-postal-code" required type="text" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={postalCode} onChange={(e) => setPostalCode(e.target.value)} dir="ltr" className="input-field text-left" placeholder="مثلاً ۸۱۵۶۷۳۴۵۲۱" />
+              <p className="mt-1 text-[11px] text-[var(--muted)]">کد پستی باید دقیقاً ۱۰ رقم باشد.</p>
             </div>
           )}
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
@@ -21,21 +22,29 @@ import OffersCarousel from "@/components/OffersCarousel";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ code: string }> };
 
-async function load(code: number): Promise<{ product: ProductForCard; related: ProductForCard[] } | null> {
+async function loadProduct(code: number): Promise<{ product: ProductForCard; related: ProductForCard[] } | null> {
   try {
     const db = await getDb();
-    const rows = await db.select().from(products).where(eq(products.isActive, true));
-    const row = rows.find((r) => r.code === code);
+    const [row] = await db.select().from(products)
+      .where(and(eq(products.isActive, true), eq(products.code, code)))
+      .limit(1);
     if (!row) return null;
-    const shape = (r: (typeof rows)[number]): ProductForCard =>
+    type ProductRow = typeof row;
+    const shape = (r: ProductRow): ProductForCard =>
       presentProduct({ id: r.id, code: r.code, name: r.name, description: r.description, price: r.price, imageUrl: r.imageUrl, stock: r.stock, category: r.category, discountPercent: r.discountPercent });
-    return { product: shape(row), related: rows.filter((r) => r.category === row.category && r.id !== row.id && r.stock > 0).slice(0, 10).map(shape) };
+    const relatedRows = await db.select().from(products)
+      .where(and(eq(products.isActive, true), eq(products.category, row.category), gt(products.stock, 0)))
+      .orderBy(asc(products.code))
+      .limit(11);
+    return { product: shape(row), related: relatedRows.filter((r) => r.id !== row.id).slice(0, 10).map(shape) };
   } catch {
     const item = CATALOG_PRODUCTS.find((p) => p.code === code);
     if (!item) return null;
     return { product: presentProduct({ ...item, canPurchase: false }), related: [] };
   }
 }
+
+const load = cache(loadProduct);
 
 const specsOf = (description: string) =>
   description.replace(/^کد محصول:[^—]*—\s*/, "").split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
@@ -79,6 +88,7 @@ export default async function ProductPage({ params }: Props) {
   const site = await getSiteUrl();
   const productUrl = site ? `${site}/products/${product.code}` : `/products/${product.code}`;
   const productImage = (path: string) => path.startsWith("http") || !site ? path : `${site}${path.startsWith("/") ? "" : "/"}${path}`;
+  const detectedBrand = product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim();
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -90,7 +100,7 @@ export default async function ProductPage({ params }: Props) {
       category: product.category,
       image: [productImage(photoVariant(product.imageUrl, "medium")), ...extra.map(productImage)],
       url: productUrl,
-      brand: { "@type": "Brand", name: product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim() || "نقشیران" },
+      ...(detectedBrand ? { brand: { "@type": "Brand", name: detectedBrand } } : {}),
       ...(onRequest
         ? {}
         : {

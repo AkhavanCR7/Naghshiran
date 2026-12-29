@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BUILTIN_SLIDES, type SlideCfg } from "@/lib/site-config";
 
 const A = "/images/nq/";
@@ -23,11 +23,35 @@ const src = (value: string) => (value.startsWith("/") ? value : `${A}${value}.we
 export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const list = resolve(slides);
   const [index, setIndex] = useState(0);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
   if (!list.length) return null;
   const active = list[Math.min(index, list.length - 1)];
 
   return (
-    <section className="bn" aria-roledescription="carousel" aria-label="بنرهای نقشیران">
+    <section
+      className="bn"
+      aria-roledescription="carousel"
+      aria-label="بنرهای نقشیران"
+      onPointerDown={(event) => {
+        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || (event.target as HTMLElement).closest("button")) return;
+        pointerStart.current = { x: event.clientX, y: event.clientY };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerUp={(event) => {
+        const start = pointerStart.current;
+        pointerStart.current = null;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        if (!start || Math.abs(event.clientX - start.x) < 40 || Math.abs(event.clientY - start.y) > 90) return;
+        suppressClick.current = true;
+        setIndex((value) => (value + (event.clientX < start.x ? 1 : list.length - 1)) % list.length);
+      }}
+      onPointerCancel={(event) => {
+        pointerStart.current = null;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      }}
+      onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
+    >
       <a href={active.href} className="bn-slide" aria-label={active.alt}>
         <picture>
           <source media="(min-width: 768px)" srcSet={src(active.d)} />

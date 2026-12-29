@@ -37,7 +37,10 @@ export default function AdminPricing() {
 
   const categories = useMemo(() => [...new Set(rows.map((r) => r.category))], [rows]);
   const shown = rows.filter((r) => r.isActive && `${r.name} ${r.code}`.includes(query.trim()));
-  const num = Number(value.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))));
+  const toLatinDigits = (input: string) => input.replace(/[۰-۹٠-٩]/g, (d) =>
+    String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(d) % 10),
+  );
+  const num = Number(toLatinDigits(value).replace(/[,،\s]/g, ""));
   const bulkBody = { action: "bulk-price", mode, direction, value: num, rounding, category: category || undefined };
 
   const run = async (fn: () => Promise<string | void>) => {
@@ -52,10 +55,10 @@ export default function AdminPricing() {
         <h2 className="text-lg font-black">تغییر قیمت همه محصولات</h2>
         <p className="text-xs leading-6 text-[var(--muted)]">قیمت پایه تمام محصولات (یا یک دسته) با درصد یا مبلغ ثابت بالا یا پایین می‌رود. محصولات «استعلام قیمت» تغییر نمی‌کنند. پیش از اعمال، پیش‌نمایش ببینید.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select className="input-field" value={direction} onChange={(e) => { setDirection(e.target.value as "up"); setPreview(null); }}>
+          <select className="input-field" value={direction} onChange={(e) => { setDirection(e.target.value as "up" | "down"); setPreview(null); }}>
             <option value="up">افزایش قیمت</option><option value="down">کاهش قیمت</option>
           </select>
-          <select className="input-field" value={mode} onChange={(e) => { setMode(e.target.value as "percent"); setPreview(null); }}>
+          <select className="input-field" value={mode} onChange={(e) => { setMode(e.target.value as "percent" | "amount"); setPreview(null); }}>
             <option value="percent">درصدی (٪)</option><option value="amount">مبلغ ثابت (تومان)</option>
           </select>
           <input className="input-field" inputMode="decimal" placeholder={mode === "percent" ? "مثلاً ۲۰" : "مثلاً ۵۰۰٬۰۰۰"} value={value} onChange={(e) => { setValue(e.target.value); setPreview(null); }} />
@@ -89,10 +92,10 @@ export default function AdminPricing() {
         <p className="text-xs leading-6 text-[var(--muted)]">محصولات را تیک بزنید و درصد تخفیف بدهید؛ در صفحه اصلی داخل اسلایدر «تخفیف‌های ویژه» نمایش داده می‌شوند و در سبد و سفارش هم اعمال می‌شود.</p>
         <div className="flex flex-wrap items-center gap-2">
           <input className="input-field max-w-xs" placeholder="جست‌وجوی نام یا کد" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <input className="input-field w-24" inputMode="numeric" value={percent} onChange={(e) => setPercent(e.target.value)} aria-label="درصد تخفیف" />
+          <input className="input-field w-24" inputMode="numeric" value={percent} onChange={(e) => setPercent(toLatinDigits(e.target.value).replace(/[^0-9]/g, "").slice(0, 2))} aria-label="درصد تخفیف" />
           <span className="text-sm">٪</span>
-          <button disabled={busy || !picked.size} className="btn-primary rounded-xl px-4 py-2.5 text-sm disabled:opacity-40"
-            onClick={() => run(async () => { await call({ action: "set-discount", codes: [...picked], percent: Math.min(99, Math.max(0, Math.round(Number(percent)) || 0)) }); setPicked(new Set()); await load(); return "تخفیف اعمال شد"; })}>اعمال روی انتخاب‌شده‌ها ({faNum(picked.size)})</button>
+          <button disabled={busy || !picked.size || !/^\\d{1,2}$/.test(percent) || Number(percent) > 99} className="btn-primary rounded-xl px-4 py-2.5 text-sm disabled:opacity-40"
+            onClick={() => run(async () => { await call({ action: "set-discount", codes: [...picked], percent: Number(percent) }); setPicked(new Set()); await load(); return "تخفیف اعمال شد"; })}>اعمال روی انتخاب‌شده‌ها ({faNum(picked.size)})</button>
           <button disabled={busy || !picked.size} className="btn-outline rounded-xl px-4 py-2.5 text-sm disabled:opacity-40"
             onClick={() => run(async () => { await call({ action: "set-discount", codes: [...picked], percent: 0 }); setPicked(new Set()); await load(); return "تخفیف انتخاب‌شده‌ها حذف شد"; })}>حذف تخفیف انتخاب‌شده‌ها</button>
           <button disabled={busy} className="btn-outline rounded-xl px-4 py-2.5 text-sm"

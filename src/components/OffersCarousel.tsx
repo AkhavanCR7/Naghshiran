@@ -42,18 +42,32 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
         ref={track}
         className="offers-track"
         onPointerDown={(e) => {
-          if (e.pointerType !== "mouse") return;
-          drag.current = { down: true, x: e.clientX, left: track.current!.scrollLeft, moved: 0 };
-          track.current!.classList.add("is-dragging");
+          if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || !track.current) return;
+          drag.current = { down: true, x: e.clientX, left: track.current.scrollLeft, moved: 0 };
+          track.current.setPointerCapture(e.pointerId);
+          track.current.classList.add("is-dragging");
+          pausedUntil.current = Date.now() + 6000;
         }}
         onPointerMove={(e) => {
           if (!drag.current.down) return;
           const dx = e.clientX - drag.current.x;
           drag.current.moved = Math.max(drag.current.moved, Math.abs(dx));
+          if (drag.current.moved > 3) e.preventDefault();
           track.current!.scrollLeft = drag.current.left - dx;
         }}
-        onPointerUp={() => { drag.current.down = false; track.current?.classList.remove("is-dragging"); syncIndex(); }}
-        onPointerLeave={() => { if (drag.current.down) { drag.current.down = false; track.current?.classList.remove("is-dragging"); syncIndex(); } }}
+        onPointerUp={(e) => {
+          if (track.current?.hasPointerCapture(e.pointerId)) track.current.releasePointerCapture(e.pointerId);
+          drag.current.down = false;
+          track.current?.classList.remove("is-dragging");
+          pausedUntil.current = Date.now() + 1200;
+          syncIndex();
+        }}
+        onPointerCancel={(e) => {
+          if (track.current?.hasPointerCapture(e.pointerId)) track.current.releasePointerCapture(e.pointerId);
+          drag.current.down = false;
+          track.current?.classList.remove("is-dragging");
+          syncIndex();
+        }}
         onTouchStart={() => (pausedUntil.current = Date.now() + 6000)}
         onScroll={() => { if (!drag.current.down && Date.now() < pausedUntil.current) syncIndex(); }}
         onClickCapture={(e) => { if (drag.current.moved > 6) { e.preventDefault(); e.stopPropagation(); drag.current.moved = 0; } }}

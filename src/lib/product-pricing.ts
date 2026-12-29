@@ -3,13 +3,24 @@ import { catalogImageUrl } from "@/data/catalog";
 
 const discounts = new Map(offers.map((offer) => [offer.code, offer.percent]));
 
+/**
+ * A missing database value (NULL) means "use the curated storefront offer".
+ * An explicit zero is an administrator's instruction to remove that offer.
+ * Keep this rule identical for product cards, cart refresh and checkout.
+ */
+function effectiveDiscount(code: number, discountPercent?: number | null): number {
+  const selected = discountPercent == null ? discounts.get(code) ?? 0 : discountPercent;
+  if (!Number.isFinite(selected)) return 0;
+  return Math.min(99, Math.max(0, Math.trunc(selected)));
+}
+
 /** The same calculation is used by the catalog, cart refresh and order API. */
 export function sellingPrice(
   code: number,
   basePrice: number,
   discountPercent?: number | null,
 ): number {
-  const percent = (discountPercent ?? 0) > 0 ? discountPercent! : discounts.get(code) ?? 0;
+  const percent = effectiveDiscount(code, discountPercent);
   return Math.round((basePrice * (100 - percent)) / 100);
 }
 
@@ -21,12 +32,7 @@ export function presentProduct<
     discountPercent?: number | null;
   },
 >(product: T) {
-  // A zero/null database value means "use the curated storefront offer".
-  // Positive admin-entered percentages still take precedence.
-  const discountPercent =
-    (product.discountPercent ?? 0) > 0
-      ? product.discountPercent!
-      : discounts.get(product.code) ?? 0;
+  const discountPercent = effectiveDiscount(product.code, product.discountPercent);
   // Replace old seeded schematic URLs, but preserve custom merchant photos.
   const imageUrl =
     !product.imageUrl ||
@@ -36,7 +42,7 @@ export function presentProduct<
   return {
     ...product,
     imageUrl,
-    originalPrice: discountPercent ? product.price : undefined,
+    originalPrice: discountPercent > 0 ? product.price : undefined,
     discountPercent,
     price: sellingPrice(product.code, product.price, discountPercent),
   };

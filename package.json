@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/make-thumbs.mjs",
+    "prebuild": "node scripts/generate-favicon.mjs && node scripts/make-thumbs.mjs",
     "build": "opennextjs-cloudflare build",
     "build:next": "next build",
     "start": "next start",
@@ -17,13 +17,14 @@
     "db:seed": "node scripts/seed-catalog.mjs --remote",
     "db:seed:local": "node scripts/seed-catalog.mjs --local",
     "catalog:images": "python3 scripts/generate-product-art.py && node scripts/catalog-image-manifest.mjs",
-    "test": "tsx --test tests/store.test.ts tests/seller.test.ts && python3 tests/checkout-db.test.py",
+    "test": "tsx --test tests/store.test.ts tests/seller.test.ts tests/checkout-schema.test.ts && python3 tests/checkout-db.test.py",
     "test:e2e": "tsx tests/browser-smoke.ts",
     "catalog:optimize": "node scripts/optimize-catalog-images.mjs && node scripts/catalog-image-manifest.mjs",
     "test:catalog": "tsx tests/catalog-browser.ts",
     "deploy:fresh": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test:seller": "tsx tests/seller-smoke.ts",
-    "catalog:nq-images": "node scripts/generate-nq-product-images.mjs"
+    "catalog:nq-images": "node scripts/generate-nq-product-images.mjs",
+    "predev": "node scripts/generate-favicon.mjs"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -52,5 +53,14 @@
     "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "wrangler": "^4.148.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.4": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.4": true,
+    "esbuild@0.28.1": true,
+    "workerd@1.20261006.1": true,
+    "unrs-resolver@1.11.1": true
   }
 }
